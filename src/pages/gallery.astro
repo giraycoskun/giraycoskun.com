@@ -197,7 +197,7 @@ const images = [...galleryData].sort((a, b) => {
 					link.href = url;
 					link.target = '_blank';
 					link.rel = 'noopener noreferrer';
-					link.className = 'group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-800';
+					link.className = 'group overflow-hidden rounded-xl border border-gray-200 bg-paper shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-800';
 
 					const image = document.createElement('img');
 					image.src = url;
@@ -206,7 +206,7 @@ const images = [...galleryData].sort((a, b) => {
 					image.height = 380;
 					image.loading = 'lazy';
 					image.decoding = 'async';
-					image.className = 'block h-auto w-full bg-gray-50 dark:bg-gray-900';
+					image.className = 'block h-auto w-full bg-paper-muted dark:bg-gray-900';
 
 					const caption = document.createElement('div');
 					caption.className = 'flex items-center justify-between gap-4 border-t border-gray-200 px-4 py-3 dark:border-gray-700';

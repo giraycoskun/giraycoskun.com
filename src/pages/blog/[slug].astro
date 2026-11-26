@@ -41,7 +41,7 @@ const formattedUpdatedAt = post.data.updatedAt
   image={post.data.coverImage}
   type="article"
 >
-  <main class="w-full mx-auto  py-10 bg-white dark:bg-gray-900">
+  <main class="w-full mx-auto  py-10 bg-paper dark:bg-gray-900">
     <div class="max-w-7xl mx-auto px-4 lg:px-8">
       <div class="lg:grid lg:grid-cols-[1fr_280px] lg:gap-8">
         {/* Main content column */}
@@ -195,7 +195,7 @@ const formattedUpdatedAt = post.data.updatedAt
         {headings.length > 2 && (
           <aside class="hidden lg:block">
             <nav class="sticky top-24" aria-label="Table of contents" id="toc-nav">
-              <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+              <div class="bg-paper dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4">
                 <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3 uppercase tracking-wide">
                   On this page
                 </h2>
@@ -274,7 +274,7 @@ const formattedUpdatedAt = post.data.updatedAt
     font-weight: 500;
   }
   
-  :is(.dark, [data-theme="dark"]) .toc-link.toc-active {
+  .dark .toc-link.toc-active {
     color: rgb(52 211 153);
     border-left-color: rgb(52 211 153);
   }
@@ -301,19 +301,12 @@ const formattedUpdatedAt = post.data.updatedAt
     color: rgb(17 24 39);
   }
   
-  :is(.dark, [data-theme="dark"]) .prose h2,
-  :is(.dark, [data-theme="dark"]) .prose h3,
-  :is(.dark, [data-theme="dark"]) .prose h4 {
+  .dark .prose h2,
+  .dark .prose h3,
+  .dark .prose h4 {
     color: rgb(243 244 246) !important;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) .prose h2,
-    :root:not(.light) .prose h3,
-    :root:not(.light) .prose h4 {
-      color: rgb(243 244 246) !important;
-    }
-  }
   
   .prose h2 {
     font-size: 2.25rem;
@@ -335,15 +328,10 @@ const formattedUpdatedAt = post.data.updatedAt
     color: rgb(31 41 55);
   }
   
-  :is(.dark, [data-theme="dark"]) .prose p {
+  .dark .prose p {
     color: rgb(243 244 246) !important;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) .prose p {
-      color: rgb(243 244 246) !important;
-    }
-  }
   
   .prose a {
     color: rgb(5 150 105);
@@ -351,7 +339,7 @@ const formattedUpdatedAt = post.data.updatedAt
     font-weight: 500;
   }
   
-  :is(.dark, [data-theme="dark"]) .prose a {
+  .dark .prose a {
     color: rgb(52 211 153);
   }
   
@@ -378,15 +366,10 @@ const formattedUpdatedAt = post.data.updatedAt
     color: rgb(31 41 55);
   }
   
-  :is(.dark, [data-theme="dark"]) .prose li {
+  .dark .prose li {
     color: rgb(243 244 246) !important;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) .prose li {
-      color: rgb(243 244 246) !important;
-    }
-  }
   
   .prose ul {
     list-style-type: disc;
@@ -398,7 +381,7 @@ const formattedUpdatedAt = post.data.updatedAt
   
   .prose code {
     color: rgb(5 150 105);
-    background-color: rgb(243 244 246);
+    background-color: var(--color-paper-muted);
     padding: 0.125rem 0.375rem;
     border-radius: 0.25rem;
     font-size: 0.95em;
@@ -406,7 +389,7 @@ const formattedUpdatedAt = post.data.updatedAt
     font-family: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", "Fira Code", Menlo, Consolas, "Liberation Mono", monospace;
   }
   
-  :is(.dark, [data-theme="dark"]) .prose code {
+  .dark .prose code {
     color: rgb(52 211 153);
     background-color: rgb(31 41 55);
   }
@@ -423,7 +406,7 @@ const formattedUpdatedAt = post.data.updatedAt
     border: 1px solid rgb(55 65 81);
   }
   
-  :is(.dark, [data-theme="dark"]) .prose pre {
+  .dark .prose pre {
     background-color: rgb(15 23 42);
     border-color: rgb(51 65 85);
   }
@@ -488,7 +471,7 @@ const formattedUpdatedAt = post.data.updatedAt
     margin-bottom: 1.5rem;
   }
   
-  :is(.dark, [data-theme="dark"]) .prose blockquote {
+  .dark .prose blockquote {
     color: rgb(229 231 235) !important;
   }
   
@@ -507,15 +490,10 @@ const formattedUpdatedAt = post.data.updatedAt
     color: rgb(17 24 39);
   }
   
-  :is(.dark, [data-theme="dark"]) .prose strong {
+  .dark .prose strong {
     color: rgb(243 244 246) !important;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) .prose strong {
-      color: rgb(243 244 246) !important;
-    }
-  }
 
   .prose table {
     border: 1px solid rgb(229 231 235);
@@ -524,18 +502,18 @@ const formattedUpdatedAt = post.data.updatedAt
     margin-bottom: 1.5rem;
   }
 
-  :is(.dark, [data-theme="dark"]) .prose table {
+  .dark .prose table {
     border-color: rgb(75 85 99);
   }
 
   .prose th {
-    background-color: rgb(249 250 251);
+    background-color: var(--color-paper-muted);
     padding: 0.75rem;
     text-align: left;
     font-weight: 600;
   }
 
-  :is(.dark, [data-theme="dark"]) .prose th {
+  .dark .prose th {
     background-color: rgb(31 41 55);
     color: rgb(243 244 246);
   }
@@ -545,17 +523,11 @@ const formattedUpdatedAt = post.data.updatedAt
     border-top: 1px solid rgb(229 231 235);
   }
 
-  :is(.dark, [data-theme="dark"]) .prose td {
+  .dark .prose td {
     border-top-color: rgb(75 85 99);
     color: rgb(243 244 246);
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not(.light) .prose td,
-    :root:not(.light) .prose th {
-      color: rgb(243 244 246) !important;
-    }
-  }
 
 
 

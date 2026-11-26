@@ -28,7 +28,7 @@ const formattedDate = dateFormatter.format(new Date(createdAt));
 const formattedUpdatedDate = updatedAt ? dateFormatter.format(new Date(updatedAt)) : null;
 ---
 
-<article class="group bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-200 dark:border-gray-700 flex flex-col h-full">
+<article class="glass-card group flex h-full flex-col overflow-hidden">
   {/* Draft badge */}
   {draft && (
     <div class="bg-amber-100 dark:bg-amber-900/30 px-4 py-2 border-b border-amber-200 dark:border-amber-800">
@@ -61,7 +61,7 @@ const formattedUpdatedDate = updatedAt ? dateFormatter.format(new Date(updatedAt
         {tags.map((tag) => (
           <a
             href={`/blog/tag/${encodeURIComponent(tag)}`}
-            class="text-xs bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 px-2 py-1 rounded-full hover:bg-emerald-200 dark:hover:bg-emerald-800 transition-colors"
+            class="glass-pill rounded-full px-2 py-1 text-xs text-emerald-800 hover:border-emerald-400/60 hover:text-emerald-900 dark:text-emerald-200 dark:hover:text-emerald-100"
           >
             {tag}
           </a>

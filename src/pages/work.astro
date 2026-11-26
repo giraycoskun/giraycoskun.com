@@ -344,7 +344,7 @@ const skillCategories: SkillCategory[] = [
   title="Portfolio"
   description="Professional experience, projects, and technical skills"
 >
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-800 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="section-tint-muted min-h-screen py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-7xl mx-auto">
       {/* Header */}
       <div class="text-center mb-12">
@@ -450,7 +450,7 @@ const skillCategories: SkillCategory[] = [
 
       {/* Table of Contents */}
       <div
-        class="mb-12 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mx-auto max-w-md"
+        class="mb-12 bg-paper dark:bg-gray-800 rounded-lg shadow-md p-6 mx-auto max-w-md"
       >
         <h3
           class="text-2xl font-semibold text-gray-900 dark:text-white mb-4 flex items-center justify-center"
@@ -472,31 +472,31 @@ const skillCategories: SkillCategory[] = [
         <nav class="flex flex-col justify-center max-w-md mx-auto gap-3">
           <a
             href="#skills"
-            class="px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
+            class="px-4 py-2 rounded-lg bg-paper-muted dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
           >
             Skills
           </a>
           <a
             href="#projects"
-            class="px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
+            class="px-4 py-2 rounded-lg bg-paper-muted dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
           >
             Projects
           </a>
           <a
             href="#experience"
-            class="px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
+            class="px-4 py-2 rounded-lg bg-paper-muted dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
           >
             Work Experience
           </a>
           <a
             href="#education"
-            class="px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
+            class="px-4 py-2 rounded-lg bg-paper-muted dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
           >
             Education
           </a>
           <a
             href="#publications"
-            class="px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
+            class="px-4 py-2 rounded-lg bg-paper-muted dark:bg-gray-700 hover:bg-blue-50 dark:hover:bg-blue-900 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center font-medium"
           >
             Publications
           </a>
@@ -574,7 +574,7 @@ const skillCategories: SkillCategory[] = [
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           {
             workExperiences.map((experience) => (
-              <article class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300">
+              <article class="bg-paper dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300">
                 <h4 class="text-lg font-bold text-gray-900 dark:text-white">
                   {experience.position}
                 </h4>
@@ -647,7 +647,7 @@ const skillCategories: SkillCategory[] = [
         </h3>
         <div class="space-y-6">
           <article
-            class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-all duration-300"
+            class="bg-paper dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-all duration-300"
           >
             <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
               Master of Science in Computer Science
@@ -661,7 +661,7 @@ const skillCategories: SkillCategory[] = [
           </article>
 
           <article
-            class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-all duration-300"
+            class="bg-paper dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-lg transition-all duration-300"
           >
             <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
               Bachelor of Science in Computer Science and Engineering
@@ -720,7 +720,7 @@ const skillCategories: SkillCategory[] = [
         <div class="space-y-6">
           {
             publications.map((publication) => (
-              <article class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300">
+              <article class="bg-paper dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300">
                 <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">
                   {publication.title}
                 </h4>
@@ -816,7 +816,7 @@ const skillCategories: SkillCategory[] = [
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           {
             projects.map((project) => (
-              <article class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300">
+              <article class="bg-paper dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300">
                 <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
                   {project.title}
                 </h4>

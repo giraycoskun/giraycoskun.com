@@ -40,14 +40,14 @@ const contactLinks = [
 
 <Layout title="Home">
   {/* Hero Section */}
-  <div class="bg-gray-200 dark:bg-gray-900">
+  <div class="section-tint-muted">
     <div class="container mx-auto px-6 py-24">
       <div class="flex flex-wrap items-center justify-between gap-8">
         <div class="flex-1 min-w-75 text-center md:text-left">
           <h1
             id="hero"
             data-texts={JSON.stringify(texts)}
-            class="text-5xl md:text-6xl font-extrabold text-gray-900 dark:text-gray-100 mb-6"
+            class="text-gradient mb-6 inline-block text-5xl font-extrabold md:text-6xl"
             aria-live="polite"
           >
             <span id="hero-text">Hello World,</span>
@@ -63,7 +63,7 @@ const contactLinks = [
             <button
               id="open-contact-modal"
               type="button"
-              class="inline-flex items-center gap-2 bg-emerald-500 dark:bg-emerald-400 hover:bg-emerald-400 dark:hover:bg-emerald-300 text-white dark:text-gray-900 px-4 py-2 rounded border-2 border-black dark:border-emerald-200 transition-colors"
+              class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 font-medium text-white shadow-lg shadow-emerald-600/25 transition-all hover:-translate-y-0.5 hover:bg-emerald-500 hover:shadow-emerald-500/35 dark:bg-emerald-400 dark:text-gray-950 dark:hover:bg-emerald-300"
               aria-haspopup="dialog"
               aria-controls="contact-modal"
             >
@@ -90,7 +90,7 @@ const contactLinks = [
               href="https://server.giraycoskun.dev"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-200 px-4 py-2 rounded border-2 border-black dark:border-gray-400 transition-colors"
+              class="glass-pill inline-flex items-center gap-2 rounded-xl px-4 py-2 text-gray-800 transition-all hover:-translate-y-0.5 hover:border-emerald-400/60 dark:text-gray-100"
               title="Visit server.giraycoskun.dev"
               aria-label="Visit server.giraycoskun.dev"
             >
@@ -115,11 +115,11 @@ const contactLinks = [
             </a>
           </div>
         </div>
-        <div class="shrink-0 mx-auto">
+        <div class="glass-rim mx-auto shrink-0 overflow-hidden rounded-3xl shadow-2xl shadow-emerald-900/20">
           <Image
             src="/banner.jpeg"
             alt="Profile"
-            class="w-75 md:w-100 h-auto rounded-lg shadow-lg"
+            class="w-75 md:w-100 h-auto rounded-3xl ring-1 ring-white/40"
             width={400}
             height={400}
             loading="eager"
@@ -137,7 +137,7 @@ const contactLinks = [
     aria-labelledby="contact-modal-title"
   >
     <div
-      class="w-full max-w-2xl rounded-2xl border-2 border-black dark:border-gray-400 bg-white dark:bg-gray-800 p-6 md:p-8 shadow-2xl"
+      class="glass-panel w-full max-w-2xl rounded-3xl p-6 shadow-2xl md:p-8"
     >
       <div class="flex items-center justify-between gap-4">
         <div>
@@ -154,7 +154,7 @@ const contactLinks = [
         <button
           id="close-contact-modal"
           type="button"
-          class="rounded border border-gray-700 dark:border-gray-300 px-3 py-1 text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700"
+          class="glass-pill rounded-lg px-3 py-1 text-sm text-gray-800 hover:border-emerald-400/60 dark:text-gray-100"
           aria-label="Close contact modal"
         >
           Close
@@ -168,7 +168,7 @@ const contactLinks = [
                 href={link.href}
                 target={link.href.startsWith("mailto:") ? undefined : "_blank"}
                 rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                class="group flex flex-col items-center justify-center gap-1 rounded-xl border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900/40 px-3 py-4 text-gray-800 dark:text-gray-100 hover:bg-white dark:hover:bg-gray-700 hover:-translate-y-0.5 transition-all"
+                class="glass-pill group flex flex-col items-center justify-center gap-1 rounded-xl px-3 py-4 text-gray-800 transition-all hover:-translate-y-0.5 hover:border-emerald-400/60 dark:text-gray-100"
               >
                 {
                   link.icon === "github" && (
@@ -265,7 +265,7 @@ const contactLinks = [
   </div>
 
   {/* Latest posts section */}
-  <div class="bg-white dark:bg-gray-800 py-12">
+  <div class="section-tint py-12">
     <div class="container mx-auto px-6">
       <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
@@ -320,23 +320,23 @@ const contactLinks = [
   </div>
 
   {/* Photo Gallery */}
-  <div class="bg-gray-200 dark:bg-gray-700 py-12">
+  <div class="section-tint-muted py-12">
     <div class="container mx-auto px-6">
       <GalleryGrid limit={6} random={true} showTitle={true} eagerCount={3} />
     </div>
   </div>
 
   {/* GitHub Profile Card */}
-  <div class="bg-gray-100 dark:bg-gray-900 py-12">
+  <div class="section-tint py-12">
     <div class="container mx-auto px-6">
       <ProfileCard />
     </div>
   </div>
 
   {/* Hardcover Bookcase */}
-  <section aria-labelledby="hardcover-title" class="bg-gray-200 dark:bg-gray-700 py-12">
+  <section aria-labelledby="hardcover-title" class="section-tint-muted py-12">
     <div class="container mx-auto px-6">
-      <div class="mx-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+      <div class="glass-panel mx-auto w-full max-w-4xl overflow-hidden">
         <div class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-700 md:px-6">
           <h2 id="hardcover-title" class="flex items-center gap-3 text-xl font-semibold text-gray-900 dark:text-gray-100">
             <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjN7QYrtvLUg4xfLwP8wVQJhs3S0lWvuC_zJm_9RKVvQ&s" alt="" width="24" height="24" class="rounded-full" />
@@ -377,7 +377,7 @@ const contactLinks = [
   </section>
   <WatchlistCard />
   {/* Spotify Playlists */}
-  <div class="hidden md:block bg-gray-100 dark:bg-gray-800 py-12">
+  <div class="section-tint hidden py-12 md:block">
     <div class="container mx-auto px-6">
       <div class="mx-auto grid w-full max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
         <iframe
@@ -405,7 +405,8 @@ const contactLinks = [
       display: inline-block;
       margin-left: 0.25rem;
       animation: blink 1s step-end infinite;
-      color: inherit;
+      color: var(--color-accent);
+      -webkit-text-fill-color: var(--color-accent);
     }
 
     @keyframes blink {

@@ -13,9 +13,9 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateS
 const formatRating = (rating: number | null) => rating === null ? 'Not rated' : `${'★'.repeat(Math.floor(rating))}${rating % 1 ? '½' : ''}`;
 ---
 
-<section aria-labelledby="letterboxd-title" class="bg-white dark:bg-gray-900 py-12">
+<section aria-labelledby="letterboxd-title" class="section-tint py-12">
   <div class="container mx-auto px-6">
-    <div class="mx-auto max-w-4xl overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+    <div class="glass-panel mx-auto max-w-4xl overflow-hidden">
       <div class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-700 md:px-6">
         <h2 id="letterboxd-title" class="flex items-center gap-3 text-xl font-semibold text-gray-900 dark:text-gray-100">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><circle cx="6" cy="12" r="4" fill="#00e054" /><circle cx="12" cy="12" r="4" fill="#40bcf4" /><circle cx="18" cy="12" r="4" fill="#ff8000" /></svg>

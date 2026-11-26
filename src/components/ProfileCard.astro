@@ -36,13 +36,13 @@ const tools = [
 ];
 ---
 
-<div class="flex flex-col md:flex-row bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+<div class="glass-card glass-rim flex flex-col overflow-hidden md:flex-row">
   {/* Avatar + Meta */}
-  <div class="md:w-1/3 bg-linear-to-r from-purple-600 to-blue-600 p-6 flex flex-col items-start gap-4">
+  <div class="flex flex-col items-start gap-4 bg-linear-to-br from-emerald-500 via-teal-600 to-sky-700 p-6 md:w-1/3">
     <Image
       src="https://avatars.githubusercontent.com/u/37620872?s=400&u=3b9d821e80e76abc209441bc88b128956e77cbd2&v=4"
       alt="giraycoskun avatar"
-      class="w-20 h-20 rounded-full border-4 border-white shadow-lg"
+      class="w-20 h-20 rounded-full border-4 border-white/70 shadow-lg ring-2 ring-white/20"
       width={80}
       height={80}
       loading="lazy"
@@ -71,7 +71,7 @@ const tools = [
       </h3>
       <div class="flex flex-wrap gap-2">
         {tools.map((tool) => (
-          <div class="px-3 py-1.5 bg-linear-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 border border-purple-200 dark:border-purple-700 rounded-full text-sm font-medium text-gray-700 dark:text-gray-300 hover:shadow-md transition-shadow flex items-center gap-2">
+          <div class="glass-pill flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-gray-700 hover:-translate-y-0.5 hover:border-emerald-400/60 dark:text-gray-200">
             <Image
               src={tool.icon}
               alt={tool.name}
@@ -107,7 +107,7 @@ const tools = [
         href="https://server.giraycoskun.dev"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 text-sm bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-700 dark:text-gray-200 px-3 py-2 rounded border-2 border-black dark:border-gray-400 transition-colors"
+        class="glass-pill inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-gray-800 hover:border-emerald-400/60 dark:text-gray-100"
         title="Visit server.giraycoskun.dev"
         aria-label="Visit server.giraycoskun.dev"
       >
@@ -122,7 +122,7 @@ const tools = [
         href="https://status.giraycoskun.dev/"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 text-sm bg-indigo-300 dark:bg-indigo-600 hover:bg-indigo-400 dark:hover:bg-indigo-500 text-gray-700 dark:text-gray-200 px-3 py-2 rounded border-2 border-black dark:border-gray-400 transition-colors"
+        class="glass-pill inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-gray-800 hover:border-emerald-400/60 dark:text-gray-100"
         title="Home server status"
         aria-label="Home server status"
       >
@@ -148,7 +148,7 @@ const tools = [
 
       <div class="space-y-3">
         {repositories.map((repo) => (
-          <div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors border border-gray-200 dark:border-gray-600 group">
+          <div class="glass-pill group rounded-xl p-3 hover:border-emerald-400/50">
             <div class="flex items-start justify-between mb-2">
               <h4 class="font-semibold flex items-center gap-2">
                 <a

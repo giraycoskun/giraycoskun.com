@@ -28,6 +28,52 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		<meta charset="UTF-8" />
 		<meta name="description" content={description} />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<script is:inline>
+			(() => {
+				const root = document.documentElement;
+				const system = window.matchMedia('(prefers-color-scheme: dark)');
+				const storageKey = 'site-theme';
+				let choice;
+				let toggle;
+
+				try {
+					choice = localStorage.getItem(storageKey);
+				} catch {
+					// Storage may be unavailable in a private or restricted context.
+				}
+
+				function applyTheme() {
+					const dark = choice === 'dark' || (choice !== 'light' && system.matches);
+					root.classList.toggle('dark', dark);
+					toggle?.setAttribute('aria-pressed', String(dark));
+				}
+
+				applyTheme();
+				system.addEventListener('change', applyTheme);
+
+				document.addEventListener('DOMContentLoaded', () => {
+					toggle = document.getElementById('theme-toggle');
+					applyTheme();
+					toggle?.addEventListener('click', () => {
+						choice = root.classList.contains('dark') ? 'light' : 'dark';
+						applyTheme();
+						try {
+							localStorage.setItem(storageKey, choice);
+						} catch {
+							// The selection still applies to this page.
+						}
+					});
+					toggle?.removeAttribute('hidden');
+				});
+
+				window.addEventListener('storage', (event) => {
+					if (event.key === storageKey || event.key === null) {
+						choice = event.newValue;
+						applyTheme();
+					}
+				});
+			})();
+		</script>
 		<link rel="icon" type="image/svg+xml" href="/logo.svg" />
 		<link rel="canonical" href={canonicalURL} />
 		<meta name="generator" content={Astro.generator} />
@@ -48,7 +94,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 		
 		<title>{documentTitle}</title>
 	</head>
-	<body class="flex flex-col min-h-screen bg-white dark:bg-gray-800">
+	<body class="relative flex flex-col min-h-screen text-gray-900 dark:text-gray-100">
+		<div class="site-aurora" aria-hidden="true">
+			<span class="site-aurora__blob site-aurora__blob--emerald"></span>
+			<span class="site-aurora__blob site-aurora__blob--sky"></span>
+			<span class="site-aurora__blob site-aurora__blob--violet"></span>
+			<span class="site-aurora__blob site-aurora__blob--amber"></span>
+		</div>
+		<div class="site-grain" aria-hidden="true"></div>
 		<Header />
 		<main class="flex-1">
 		<slot />

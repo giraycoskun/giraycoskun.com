@@ -20,7 +20,7 @@ const images = hike.images
   .filter((img): img is { id: string; src: string; alt: string } => img !== null) || [];
 ---
 
-<article class="bg-gray-100 dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden flex flex-col h-240 hike-card">
+<article class="glass-card hike-card flex h-240 flex-col overflow-hidden">
   <div class="p-6 shrink-0 h-65 flex flex-col">
     <div class="flex items-start justify-between mb-2">
       <div class="flex-1">
@@ -117,7 +117,7 @@ const images = hike.images
     <div class="flex flex-wrap gap-2 mt-auto">
       {hike.tags?.map((t) => (
         <span
-          class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded"
+          class="glass-pill rounded-full px-2 py-1 text-xs text-gray-700 dark:text-gray-200"
         >
           {t}
         </span>
@@ -126,7 +126,7 @@ const images = hike.images
   </div>
 
   {/* --- Media area (Strava embed) --- */}
-  <div class="bg-gray-100 dark:bg-gray-700 relative flex-1 overflow-hidden">
+  <div class="relative flex-1 overflow-hidden bg-white/25 dark:bg-white/5">
     {hike.stravaId ? (
       <div class="w-full h-full flex items-center justify-center p-6">
         <div
@@ -142,7 +142,7 @@ const images = hike.images
             href={`https://www.strava.com/activities/${hike.stravaId}`}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-xs bg-white/90 dark:bg-gray-800/90 text-gray-800 dark:text-gray-200 px-2 py-1 rounded shadow-sm hover:bg-white dark:hover:bg-gray-800"
+            class="text-xs bg-paper/90 dark:bg-gray-800/90 text-gray-800 dark:text-gray-200 px-2 py-1 rounded shadow-sm hover:bg-paper dark:hover:bg-gray-800"
           >
             Open on Strava
           </a>

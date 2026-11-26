@@ -1,5 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
+
+const linkClass = "px-4 py-2 rounded border border-gray-200 bg-paper text-gray-800 hover:bg-paper-muted dark:border-gray-600 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-700";
 ---
 
 <Layout
@@ -14,7 +16,7 @@ import Layout from "../layouts/Layout.astro";
       class="mx-auto rounded-lg shadow-md mb-8 w-64 object-cover"
     />
 
-    <p class="text-lg text-gray-600 mb-8">
+    <p class="text-lg text-gray-600 dark:text-gray-300 mb-8">
       The link may be broken or the page has been moved.
     </p>
 
@@ -27,26 +29,26 @@ import Layout from "../layouts/Layout.astro";
       </a>
       <a
         href="/work"
-        class="px-4 py-2 bg-white border border-gray-200 text-gray-800 rounded hover:bg-gray-50"
+        class={linkClass}
       >
         Go to Portfolio
       </a>
       <a
         href="/gallery"
-        class="px-4 py-2 bg-white border border-gray-200 text-gray-800 rounded hover:bg-gray-50"
+        class={linkClass}
       >
         Go to Gallery
       </a>
       <a
         href="/blog"
-        class="px-4 py-2 bg-white border border-gray-200 text-gray-800 rounded hover:bg-gray-50"
+        class={linkClass}
       >
         Go to Blog
       </a>
 
       <a
         href="/hikes"
-        class="px-4 py-2 bg-white border border-gray-200 text-gray-800 rounded hover:bg-gray-50"
+        class={linkClass}
       >
         Go to Hikes
       </a>
