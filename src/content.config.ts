@@ -25,6 +25,24 @@ const blogCollection = defineCollection({
   }),
 });
 
+const notebooksCollection = defineCollection({
+  // Each notebook is a directory with an `index.md` overview and optional
+  // sibling Markdown files for its pages.
+  loader: glob({ pattern: '**/*.md', base: './src/content/notebooks' }),
+  schema: ({ image }) => z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    createdAt: z.date(),
+    updatedAt: z.date().optional(),
+    order: z.number().int().nonnegative().optional(),
+    cover: z.object({
+      image: image(),
+      alt: z.string().min(1),
+    }).optional(),
+  }),
+});
+
 export const collections = {
   blog: blogCollection,
+  notebooks: notebooksCollection,
 };

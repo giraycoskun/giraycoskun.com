@@ -1,0 +1,76 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import NotebookLayout from '../../layouts/NotebookLayout.astro';
+import { calculateReadingTime } from '../../utils/blogUtil';
+import {
+  getNotebookDate,
+  getNotebookId,
+  getNotebookPageHref,
+  getNotebookPages,
+  isNotebookIndex,
+} from '../../utils/notebookUtil';
+
+interface Props {
+  notebook: CollectionEntry<'notebooks'>;
+  pages: CollectionEntry<'notebooks'>[];
+}
+
+export async function getStaticPaths() {
+  const entries = await getCollection('notebooks');
+  return entries.filter(isNotebookIndex).map((notebook) => ({
+    params: { slug: notebook.id },
+    props: {
+      notebook,
+      pages: getNotebookPages(entries, getNotebookId(notebook)),
+    },
+  }));
+}
+
+const { notebook, pages } = Astro.props;
+const { Content, headings } = await render(notebook);
+const date = getNotebookDate(notebook);
+const readingTime = calculateReadingTime(
+  [notebook.body ?? '', ...pages.map((page) => page.body ?? '')].join(' ')
+);
+---
+
+<NotebookLayout
+  notebook={notebook}
+  pages={pages}
+  headings={headings}
+  date={date}
+  readingTime={readingTime}
+>
+  <Content />
+
+  {pages.length > 0 && (
+    <Fragment slot="after">
+      <section class="mt-12" aria-labelledby="notebook-page-list-title">
+        <h2 id="notebook-page-list-title" class="scroll-mt-6 text-2xl font-bold sm:text-3xl">
+          Pages in this notebook
+        </h2>
+        <ol class="mt-5 space-y-3" role="list">
+          {pages.map((page, index) => (
+            <li>
+              <a
+                href={getNotebookPageHref(notebook, page)}
+                class="group grid gap-1 rounded-lg border border-gray-200 bg-paper-muted p-5 hover:border-emerald-500 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-emerald-400"
+              >
+                <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Page {String(index + 1).padStart(2, '0')}
+                </span>
+                <span class="text-xl font-semibold group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
+                  {page.data.title}
+                </span>
+                <span class="text-gray-600 dark:text-gray-300">{page.data.description}</span>
+                <span class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                  {calculateReadingTime(page.body ?? '')}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </Fragment>
+  )}
+</NotebookLayout>

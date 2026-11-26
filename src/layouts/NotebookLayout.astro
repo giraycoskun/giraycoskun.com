@@ -1,0 +1,327 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import CopyButton from '../components/CopyButton.astro';
+import Layout from './Layout.astro';
+import type { NotebookEntry } from '../utils/notebookUtil';
+import { getNotebookId, getNotebookPageHref } from '../utils/notebookUtil';
+
+interface Props {
+  notebook: NotebookEntry;
+  pages: NotebookEntry[];
+  page?: NotebookEntry;
+  headings?: MarkdownHeading[];
+  date: Date;
+  readingTime: string;
+}
+
+const { notebook, pages, page, headings = [], date, readingTime } = Astro.props;
+
+const notebookId = getNotebookId(notebook);
+const notebookHref = `/notebooks/${notebookId}`;
+const title = page?.data.title ?? notebook.data.title;
+const description = page?.data.description ?? notebook.data.description;
+const formattedDate = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+}).format(date);
+const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const isUpdated = Boolean((page ?? notebook).data.updatedAt);
+const cover = !page && notebook.data.cover
+  ? await getImage({ src: notebook.data.cover.image, width: 1200, format: 'webp' })
+  : undefined;
+
+const currentPageIndex = page
+  ? pages.findIndex((entry) => entry.id === page.id)
+  : -1;
+const previousPage = currentPageIndex > 0 ? pages[currentPageIndex - 1] : undefined;
+const nextPage = currentPageIndex >= 0 ? pages[currentPageIndex + 1] : undefined;
+const firstPage = pages[0];
+---
+
+<Layout title={title} description={description} image={cover?.src} type="article">
+  <div class="bg-paper text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+    <div class="mx-auto grid max-w-6xl gap-x-12 px-6 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr]">
+      <header class="mb-8 lg:col-start-1 lg:row-start-1">
+        <nav aria-label="Breadcrumb" class="text-sm font-medium">
+          <a href="/notebooks" class="text-emerald-700 hover:underline dark:text-emerald-300">
+            <span aria-hidden="true">←</span> All notebooks
+          </a>
+          {page && (
+            <>
+              <span class="mx-2 text-gray-400 dark:text-gray-500" aria-hidden="true">/</span>
+              <a href={notebookHref} class="text-emerald-700 hover:underline dark:text-emerald-300">
+                {notebook.data.title}
+              </a>
+            </>
+          )}
+        </nav>
+
+        <p class="mt-5 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          {page ? `Page ${currentPageIndex + 1} of ${pages.length}` : 'Notebook'}
+        </p>
+        <h1 class="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-gray-600 dark:text-gray-300">{description}</p>
+        <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+          {isUpdated ? 'Updated ' : ''}
+          <time datetime={date.toISOString()}>{formattedDate}</time>
+          <span class="mx-2" aria-hidden="true">·</span>
+          {readingTime}
+          {!page && pages.length > 0 && (
+            <>
+              <span class="mx-2" aria-hidden="true">·</span>
+              {pages.length} {pages.length === 1 ? 'page' : 'pages'}
+            </>
+          )}
+        </p>
+
+        {cover && notebook.data.cover && (
+          <Image
+            src={notebook.data.cover.image}
+            alt={notebook.data.cover.alt}
+            width={1200}
+            class="mt-8 h-auto w-full rounded-lg border border-gray-200 object-contain bg-paper-muted dark:border-gray-700 dark:bg-gray-800"
+          />
+        )}
+      </header>
+
+      <aside class="hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0 lg:block">
+        <div class="space-y-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+          <nav
+            aria-labelledby="notebook-pages-title"
+            class="rounded-lg border border-gray-200 bg-paper-muted p-4 dark:border-gray-700 dark:bg-gray-800"
+          >
+            <h2 id="notebook-pages-title" class="mb-3 text-sm font-semibold">Pages</h2>
+            <ol class="space-y-0.5">
+              <li>
+                <a
+                  href={notebookHref}
+                  aria-current={!page ? 'page' : undefined}
+                  class:list={[
+                    'block rounded px-2 py-1 text-sm leading-snug',
+                    !page
+                      ? 'bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100'
+                      : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-emerald-200',
+                  ]}
+                >
+                  Overview
+                </a>
+              </li>
+              {pages.map((entry, index) => (
+                <li>
+                  <a
+                    href={getNotebookPageHref(notebook, entry)}
+                    aria-current={entry.id === page?.id ? 'page' : undefined}
+                    class:list={[
+                      'flex gap-2 rounded px-2 py-1 text-sm leading-snug',
+                      entry.id === page?.id
+                        ? 'bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100'
+                        : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-emerald-200',
+                    ]}
+                  >
+                    <span class="tabular-nums text-gray-400 dark:text-gray-500">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span>{entry.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          {contents.length > 0 && (
+            <nav
+              id="notebook-contents"
+              aria-labelledby="notebook-contents-title"
+              tabindex="-1"
+              class="scroll-mt-6 rounded-lg border border-gray-200 bg-paper-muted p-4 dark:border-gray-700 dark:bg-gray-800"
+            >
+              <h2 id="notebook-contents-title" class="mb-3 text-sm font-semibold">On this page</h2>
+              <ul class="space-y-0.5">
+                {contents.map(({ depth, slug, text }) => (
+                  <li class:list={[depth === 3 && 'ml-3 border-l border-gray-300 pl-2 dark:border-gray-600']}>
+                    <a
+                      href={`#${slug}`}
+                      class:list={[
+                        'block rounded px-2 py-1 text-sm leading-snug text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-emerald-200',
+                        depth === 2 && 'font-semibold',
+                      ]}
+                    >
+                      {text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </div>
+      </aside>
+
+      <article class="min-w-0 lg:col-start-1 lg:row-start-2">
+        {page && pages.length > 1 && (
+          <details class="mb-8 rounded-lg border border-gray-200 bg-paper-muted p-4 dark:border-gray-700 dark:bg-gray-800 lg:hidden">
+            <summary class="cursor-pointer text-sm font-semibold">
+              Pages in this notebook ({pages.length})
+            </summary>
+            <ol class="mt-3 space-y-1">
+              {pages.map((entry, index) => (
+                <li>
+                  <a
+                    href={getNotebookPageHref(notebook, entry)}
+                    aria-current={entry.id === page.id ? 'page' : undefined}
+                    class:list={[
+                      'flex gap-2 rounded px-2 py-1 text-sm',
+                      entry.id === page.id
+                        ? 'bg-emerald-100 font-semibold text-emerald-900 dark:bg-emerald-900/50 dark:text-emerald-100'
+                        : 'text-gray-700 hover:bg-emerald-50 dark:text-gray-300 dark:hover:bg-gray-700',
+                    ]}
+                  >
+                    <span class="tabular-nums text-gray-400 dark:text-gray-500">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span>{entry.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+
+        {contents.length > 0 && (
+          <details class="mb-8 rounded-lg border border-gray-200 bg-paper-muted p-4 dark:border-gray-700 dark:bg-gray-800 lg:hidden">
+            <summary class="cursor-pointer text-sm font-semibold">On this page</summary>
+            <ul class="mt-3 space-y-1">
+              {contents.map(({ depth, slug, text }) => (
+                <li class:list={[depth === 3 && 'ml-3 border-l border-gray-300 pl-2 dark:border-gray-600']}>
+                  <a
+                    href={`#${slug}`}
+                    class:list={[
+                      'block rounded px-2 py-1 text-sm text-gray-700 hover:bg-emerald-50 dark:text-gray-300 dark:hover:bg-gray-700',
+                      depth === 2 && 'font-semibold',
+                    ]}
+                  >
+                    {text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div class="notebook-content">
+          <slot />
+        </div>
+
+        <slot name="after" />
+
+        {page && (
+          <nav aria-label="Notebook page navigation" class="mt-12 grid gap-3 border-t border-gray-200 pt-6 dark:border-gray-700 sm:grid-cols-2">
+            {previousPage ? (
+              <a
+                href={getNotebookPageHref(notebook, previousPage)}
+                class="rounded-lg border border-gray-200 p-4 hover:border-emerald-500 dark:border-gray-700 dark:hover:border-emerald-400"
+              >
+                <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  ← Previous page
+                </span>
+                <span class="mt-1 block font-semibold">{previousPage.data.title}</span>
+              </a>
+            ) : (
+              <a
+                href={notebookHref}
+                class="rounded-lg border border-gray-200 p-4 hover:border-emerald-500 dark:border-gray-700 dark:hover:border-emerald-400"
+              >
+                <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  ← Notebook overview
+                </span>
+                <span class="mt-1 block font-semibold">{notebook.data.title}</span>
+              </a>
+            )}
+            {nextPage && (
+              <a
+                href={getNotebookPageHref(notebook, nextPage)}
+                class="rounded-lg border border-gray-200 p-4 text-right hover:border-emerald-500 dark:border-gray-700 dark:hover:border-emerald-400 sm:col-start-2"
+              >
+                <span class="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Next page →
+                </span>
+                <span class="mt-1 block font-semibold">{nextPage.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+
+        {!page && firstPage && (
+          <p class="mt-10">
+            <a
+              href={getNotebookPageHref(notebook, firstPage)}
+              class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            >
+              Start reading: {firstPage.data.title} <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        )}
+
+        {contents.length > 0 && (
+          <footer class="mt-10 border-t border-gray-200 pt-5 text-sm dark:border-gray-700">
+            <a href="#"><span aria-hidden="true">↑</span> Back to top</a>
+          </footer>
+        )}
+      </article>
+    </div>
+  </div>
+  <CopyButton />
+</Layout>
+
+<style>
+  @reference "../styles/global.css";
+
+  .notebook-content {
+    @apply text-base leading-relaxed sm:text-lg;
+    overflow-wrap: anywhere;
+  }
+
+  .notebook-content :global(h2) {
+    @apply mt-10 mb-4 border-t border-gray-200 pt-6 font-serif text-2xl font-bold dark:border-gray-700 sm:text-3xl;
+  }
+
+  .notebook-content :global(h3) {
+    @apply mt-6 mb-2 text-lg font-semibold sm:text-xl;
+  }
+
+  .notebook-content :global(:is(h2, h3, h4)[id]) {
+    @apply scroll-mt-6;
+  }
+
+  .notebook-content :global(:is(h2, h3, h4):target) {
+    @apply text-emerald-700 dark:text-emerald-300;
+  }
+
+  .notebook-content :global(p) {
+    @apply mb-4;
+  }
+
+  .notebook-content :global(a) {
+    @apply font-medium text-emerald-700 underline underline-offset-2 dark:text-emerald-300;
+  }
+
+  .notebook-content :global(ul) {
+    @apply mb-4 list-disc space-y-1 pl-6;
+  }
+
+  .notebook-content :global(ol) {
+    @apply mb-4 list-decimal space-y-1 pl-6;
+  }
+
+  .notebook-content :global(:not(pre) > code) {
+    @apply rounded bg-paper-muted px-1 py-0.5 text-[0.9em] dark:bg-gray-800;
+  }
+
+  .notebook-content :global(pre) {
+    @apply my-5 overflow-x-auto rounded-lg px-4 pt-12 pb-4 text-sm;
+  }
+
+  .notebook-content :global(img) {
+    @apply my-5 h-auto max-w-full rounded-lg border border-gray-200 dark:border-gray-700;
+  }
+</style>

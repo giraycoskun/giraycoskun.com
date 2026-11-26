@@ -1,0 +1,61 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import NotebookLayout from '../../../layouts/NotebookLayout.astro';
+import { calculateReadingTime } from '../../../utils/blogUtil';
+import {
+  getNotebookId,
+  getNotebookPages,
+  getPageSlug,
+  isNotebookIndex,
+} from '../../../utils/notebookUtil';
+
+interface Props {
+  notebook: CollectionEntry<'notebooks'>;
+  page: CollectionEntry<'notebooks'>;
+  pages: CollectionEntry<'notebooks'>[];
+}
+
+export async function getStaticPaths() {
+  const entries = await getCollection('notebooks');
+  const notebooks = new Map(
+    entries.filter(isNotebookIndex).map((notebook) => [notebook.id, notebook])
+  );
+
+  return entries.filter((entry) => !isNotebookIndex(entry)).map((page) => {
+    const notebookId = getNotebookId(page);
+    const notebook = notebooks.get(notebookId);
+
+    if (!notebook) {
+      throw new Error(`Notebook "${notebookId}" is missing an index.md file`);
+    }
+
+    return {
+      params: {
+        notebook: notebookId,
+        page: getPageSlug(page),
+      },
+      props: {
+        notebook,
+        page,
+        pages: getNotebookPages(entries, notebookId),
+      },
+    };
+  });
+}
+
+const { notebook, page, pages } = Astro.props;
+const { Content, headings } = await render(page);
+const date = page.data.updatedAt ?? page.data.createdAt;
+const readingTime = calculateReadingTime(page.body ?? '');
+---
+
+<NotebookLayout
+  notebook={notebook}
+  page={page}
+  pages={pages}
+  headings={headings}
+  date={date}
+  readingTime={readingTime}
+>
+  <Content />
+</NotebookLayout>
