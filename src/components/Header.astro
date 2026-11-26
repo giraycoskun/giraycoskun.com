@@ -81,26 +81,67 @@ const isActive = (href: string) =>
       </div>
     </div>
 
-    {/* Mobile menu */}
-    <div
-      id="mobile-menu"
-      class="glass-rim mt-3 hidden rounded-2xl border border-white/10 bg-gray-950/75 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl backdrop-saturate-150 lg:hidden"
-    >
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          aria-current={isActive(item.href) ? (currentPath === item.href ? 'page' : 'location') : undefined}
-          class:list={[
-            'block rounded-xl px-4 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 hover:bg-white/5 hover:text-emerald-200',
-            isActive(item.href) ? 'bg-emerald-400/10 text-emerald-300' : 'text-gray-100',
-          ]}
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
   </nav>
 </header>
+
+{/* Full-screen menu overlay. Rendered outside <header> because the header's
+    backdrop-filter would otherwise become the containing block for fixed
+    positioning and clip the overlay to the bar. Sits below the sticky header
+    (z-40 vs z-50) so the brand and close button stay visible on top. */}
+<div
+  id="mobile-menu"
+  class="fixed inset-0 z-40 hidden overflow-y-auto bg-gray-950/92 pb-16 pt-24 backdrop-blur-2xl backdrop-saturate-150 lg:hidden"
+>
+  <div class="menu-glow menu-glow--emerald" aria-hidden="true"></div>
+  <div class="menu-glow menu-glow--sky" aria-hidden="true"></div>
+  <div class="menu-glow menu-glow--violet" aria-hidden="true"></div>
+
+  <nav aria-label="Site sections" class="relative container mx-auto px-6">
+    <p class="menu-heading mb-2 px-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/40">
+      Menu
+    </p>
+    <ul class="divide-y divide-white/5">
+      {navItems.map((item, index) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? (currentPath === item.href ? 'page' : 'location') : undefined}
+            class:list={[
+              'menu-item group flex items-baseline gap-4 py-4 text-3xl font-semibold tracking-tight',
+              isActive(item.href) ? 'text-emerald-300' : 'text-gray-100 hover:text-emerald-200',
+            ]}
+          >
+            <span
+              class:list={[
+                'w-7 shrink-0 text-xs font-semibold tabular-nums',
+                isActive(item.href) ? 'text-emerald-400/80' : 'text-white/35',
+              ]}
+            >
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span class="flex-1">{item.label}</span>
+            <svg
+              class="size-5 self-center text-emerald-300 opacity-0 transition-all duration-200 -translate-x-1 group-hover:translate-x-0 group-hover:opacity-100"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-10 px-1 text-xs text-white/35">
+      <span class="bg-linear-to-r from-emerald-300 via-teal-200 to-sky-300 bg-clip-text font-semibold text-transparent">
+        giraycoskun
+      </span>
+      .com
+    </p>
+  </nav>
+</div>
 
 <style>
   /* Icon swaps between the hamburger and close glyph via aria-expanded */
@@ -116,29 +157,76 @@ const isActive = (href: string) =>
     display: block;
   }
 
-  /* Gentle reveal when the menu opens (close is instant) */
-  #mobile-menu:not(.hidden) {
-    transition:
-      opacity 0.25s ease,
-      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Aurora-like glow accents behind the overlay content */
+  .menu-glow {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    pointer-events: none;
   }
+
+  .menu-glow--emerald {
+    top: 8%;
+    left: -12%;
+    width: 22rem;
+    height: 22rem;
+    background: color-mix(in srgb, rgb(16 185 129) 16%, transparent);
+  }
+
+  .menu-glow--sky {
+    top: 45%;
+    right: -18%;
+    width: 20rem;
+    height: 20rem;
+    background: color-mix(in srgb, rgb(56 189 248) 12%, transparent);
+  }
+
+  .menu-glow--violet {
+    bottom: -10%;
+    left: 20%;
+    width: 18rem;
+    height: 18rem;
+    background: color-mix(in srgb, rgb(167 139 250) 10%, transparent);
+  }
+
+  /* Overlay fades in, items rise in with a stagger (open only) */
+  #mobile-menu:not(.hidden) {
+    transition: opacity 0.3s ease;
+  }
+
+  #mobile-menu:not(.hidden) .menu-item {
+    transition:
+      opacity 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  #mobile-menu:not(.hidden) li:nth-child(1) .menu-item { transition-delay: 60ms; }
+  #mobile-menu:not(.hidden) li:nth-child(2) .menu-item { transition-delay: 100ms; }
+  #mobile-menu:not(.hidden) li:nth-child(3) .menu-item { transition-delay: 140ms; }
+  #mobile-menu:not(.hidden) li:nth-child(4) .menu-item { transition-delay: 180ms; }
+  #mobile-menu:not(.hidden) li:nth-child(5) .menu-item { transition-delay: 220ms; }
+  #mobile-menu:not(.hidden) li:nth-child(6) .menu-item { transition-delay: 260ms; }
 
   @starting-style {
     #mobile-menu:not(.hidden) {
       opacity: 0;
-      transform: translateY(-10px) scale(0.98);
+    }
+
+    #mobile-menu:not(.hidden) .menu-item {
+      opacity: 0;
+      transform: translateY(14px);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #mobile-menu:not(.hidden) {
+    #mobile-menu:not(.hidden),
+    #mobile-menu:not(.hidden) .menu-item {
       transition: none;
     }
   }
 </style>
 
 <script>
-  const header = document.querySelector('header');
   const button = document.getElementById('mobile-menu-button');
   const menu = document.getElementById('mobile-menu');
 
@@ -146,22 +234,20 @@ const isActive = (href: string) =>
     if (!menu || !button) return;
     menu.classList.toggle('hidden', !open);
     button.setAttribute('aria-expanded', String(open));
+    // The overlay covers the page, so keep the body from scrolling behind it.
+    document.body.classList.toggle('overflow-hidden', open);
   };
 
   button?.addEventListener('click', () => {
     setOpen(menu?.classList.contains('hidden') ?? false);
   });
 
-  // Close after choosing a page and on Escape or clicks outside the header.
+  // Close after choosing a page or pressing Escape.
   menu?.addEventListener('click', (event) => {
     if ((event.target as HTMLElement).closest('a')) setOpen(false);
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') setOpen(false);
-  });
-
-  document.addEventListener('click', (event) => {
-    if (menu && button && !header?.contains(event.target as Node)) setOpen(false);
   });
 </script>
