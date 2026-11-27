@@ -5,7 +5,7 @@ export type NotebookEntry = CollectionEntry<'notebooks'>;
 /**
  * Notebook overview entries live at the top level of the collection
  * (`devops-notebook`), while pages include their notebook in the id
- * (`devops-notebook/map-the-service`).
+ * (`ai-coding-notebook/self-hosted-amp-orbs`).
  */
 export function isNotebookIndex(entry: NotebookEntry): boolean {
   return !entry.id.includes('/');
