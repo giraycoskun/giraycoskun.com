@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import worker from './index.ts';
-import { archiveCompletedReadingYear, BOOKS_KEY, collectReadingSnapshot, LAST_READ_KEY, YEAR_READS_KEY, yearReadsArchiveKey } from './collector.ts';
+import {
+  archiveCompletedReadingYear,
+  BOOKS_KEY,
+  collectReadingSnapshot,
+  LAST_READ_KEY,
+  listenedYearArchiveKey,
+  LISTENED_YEAR_KEY,
+  YEAR_READS_KEY,
+  yearReadsArchiveKey,
+} from './collector.ts';
 
 function storage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -31,7 +40,7 @@ test('collector fetches current books, recent reads and seeds this-year weekly h
       user_books_aggregate: { aggregate: { count: 2 } },
       yearly_books: [
         { user_book_reads: [{ finished_at: '2026-01-02' }] },
-        { user_book_reads: [{ finished_at: '2026-10-31' }] },
+        { user_book_reads: [{ finished_at: '2026-10-31', edition: { audio_seconds: 36000 } }] },
       ],
       recent_reads: [
         { book: { title: 'Older', slug: 'older', image: null }, user_book_reads: [{ finished_at: '2026-10-05' }] },
@@ -45,7 +54,9 @@ test('collector fetches current books, recent reads and seeds this-year weekly h
   assert.equal(result.yearlyReads.history.length, 45);
   assert.deepEqual(result.yearlyReads.history[0], { date: '2026-01-04', count: 1 });
   assert.deepEqual(result.yearlyReads.history.at(-1), { date: '2026-11-04', count: 2 });
-  assert.deepEqual(env.writes.map(([key]) => key), [BOOKS_KEY, LAST_READ_KEY, YEAR_READS_KEY]);
+  assert.equal(result.yearlyListening.history.length, 45);
+  assert.deepEqual(result.yearlyListening.history.at(-1), { date: '2026-11-04', count: 10 });
+  assert.deepEqual(env.writes.map(([key]) => key), [BOOKS_KEY, LAST_READ_KEY, YEAR_READS_KEY, LISTENED_YEAR_KEY]);
 });
 
 test('worker serves recently read books from the last-read endpoint', async () => {
@@ -74,6 +85,30 @@ test('worker serves the yearly Hardcover SVG and supports HEAD', async () => {
   assert.match(await response.text(), /Awaiting first observation/);
   const head = await worker.fetch(new Request('https://worker.test/api/books/read-this-year/giraycoskun.svg', { method: 'HEAD' }), env);
   assert.equal(await head.text(), '');
+});
+
+test('worker serves the listening-hours SVG and archived years', async () => {
+  const env = storage();
+  const response = await worker.fetch(new Request('https://worker.test/api/books/listened-this-year/giraycoskun.svg'), env);
+  assert.equal(response.headers.get('Content-Type'), 'image/svg+xml; charset=utf-8');
+  const svg = await response.text();
+  assert.match(svg, /Awaiting first observation/);
+  assert.match(svg, /font-weight="700">—<tspan class="muted" font-size="20"> hours<\/tspan><\/text>/);
+
+  const completed = {
+    username: 'giraycoskun',
+    year: 2026,
+    updatedAt: '2026-12-31T06:00:00.000Z',
+    history: [{ date: '2026-12-31', count: 87.5 }],
+  };
+  const archivedEnv = storage({ [LISTENED_YEAR_KEY]: completed });
+  assert.deepEqual(
+    await archiveCompletedReadingYear(archivedEnv, new Date('2027-01-01T06:00:00Z'), LISTENED_YEAR_KEY, listenedYearArchiveKey),
+    completed,
+  );
+  const archived = await worker.fetch(new Request('https://worker.test/api/books/listened-in/2026/giraycoskun.svg'), archivedEnv);
+  assert.equal(archived.status, 200);
+  assert.match(await archived.text(), /Hardcover hours listened in 2026: 87\.5 hours listened in 2026/);
 });
 
 test('completed Hardcover years are archived and served from a permanent gallery endpoint', async () => {

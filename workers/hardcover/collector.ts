@@ -1,11 +1,13 @@
-import { seedYearActivity, type YearActivityHistory } from '../../src/utils/yearActivity.ts';
+import { seedYearActivity, seedYearActivityHours, type YearActivityHistory } from '../../src/utils/yearActivity.ts';
 
 const HARDCOVER_API_URL = 'https://api.hardcover.app/v1/graphql';
 export const HARDCOVER_USERNAME = 'giraycoskun';
 export const BOOKS_KEY = 'currently-reading:v1';
 export const LAST_READ_KEY = 'last-read:v1';
 export const YEAR_READS_KEY = 'read-this-year:v1';
+export const LISTENED_YEAR_KEY = 'listened-this-year:v1';
 export const yearReadsArchiveKey = (year: number) => `read-year:giraycoskun:${year}:v1`;
+export const listenedYearArchiveKey = (year: number) => `listened-year:giraycoskun:${year}:v1`;
 
 export interface HardcoverBook {
   book: {
@@ -25,7 +27,7 @@ interface GraphQLResponse {
   data?: {
     user_books?: HardcoverBook[];
     user_books_aggregate?: { aggregate?: { count?: number } | null };
-    yearly_books?: Array<{ user_book_reads?: Array<{ finished_at?: string | null }> }>;
+    yearly_books?: Array<{ user_book_reads?: Array<{ finished_at?: string | null; edition?: { audio_seconds?: number | null } | null }> }>;
     recent_reads?: Array<
       HardcoverBook & { user_book_reads?: Array<{ finished_at?: string | null }> }
     >;
@@ -74,6 +76,9 @@ const QUERY = `
         limit: 1
       ) {
         finished_at
+        edition {
+          audio_seconds
+        }
       }
     }
     recent_reads: user_books(
@@ -100,12 +105,18 @@ export interface HardcoverSnapshot {
   books: HardcoverBooks;
   recentReads: HardcoverBooks;
   yearlyReads: YearActivityHistory;
+  yearlyListening: YearActivityHistory;
 }
 
-export async function archiveCompletedReadingYear(env: Env, now = new Date()): Promise<YearActivityHistory | null> {
-  const previous = await env.HARDCOVER_BOOKS.get<YearActivityHistory>(YEAR_READS_KEY, 'json');
+export async function archiveCompletedReadingYear(
+  env: Env,
+  now = new Date(),
+  sourceKey: string = YEAR_READS_KEY,
+  archiveKeyFor: (year: number) => string = yearReadsArchiveKey,
+): Promise<YearActivityHistory | null> {
+  const previous = await env.HARDCOVER_BOOKS.get<YearActivityHistory>(sourceKey, 'json');
   if (!previous || previous.year >= now.getUTCFullYear()) return null;
-  await env.HARDCOVER_BOOKS.put(yearReadsArchiveKey(previous.year), JSON.stringify(previous));
+  await env.HARDCOVER_BOOKS.put(archiveKeyFor(previous.year), JSON.stringify(previous));
   return previous;
 }
 
@@ -153,11 +164,12 @@ export async function collectReadingSnapshot(
   if (!Array.isArray(yearlyBooks) || yearlyBooks.length !== yearlyCount) {
     throw new Error('Hardcover returned incomplete yearly read dates');
   }
-  const yearlyDates = yearlyBooks.map(({ user_book_reads: reads }) => {
+  const yearlyReadRecords = yearlyBooks.map(({ user_book_reads: reads }) => {
     const finishedAt = reads?.[0]?.finished_at;
     if (typeof finishedAt !== 'string') throw new Error('Hardcover returned an invalid finished date');
-    return finishedAt.slice(0, 10);
+    return { date: finishedAt.slice(0, 10), audioSeconds: reads?.[0]?.edition?.audio_seconds ?? null };
   });
+  const yearlyDates = yearlyReadRecords.map(read => read.date);
 
   const result: HardcoverBooks = {
     count: books.length,
@@ -187,8 +199,10 @@ export async function collectReadingSnapshot(
   };
 
   const yearlyReads = seedYearActivity(HARDCOVER_USERNAME, yearlyDates, now);
+  const yearlyListening = seedYearActivityHours(HARDCOVER_USERNAME, yearlyReadRecords, now);
   await env.HARDCOVER_BOOKS.put(BOOKS_KEY, JSON.stringify(result));
   await env.HARDCOVER_BOOKS.put(LAST_READ_KEY, JSON.stringify(recentReads));
   await env.HARDCOVER_BOOKS.put(YEAR_READS_KEY, JSON.stringify(yearlyReads));
-  return { books: result, recentReads, yearlyReads };
+  await env.HARDCOVER_BOOKS.put(LISTENED_YEAR_KEY, JSON.stringify(yearlyListening));
+  return { books: result, recentReads, yearlyReads, yearlyListening };
 }

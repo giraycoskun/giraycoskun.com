@@ -21,6 +21,9 @@ const hardcoverWorkerUrl = import.meta.env.PUBLIC_HARDCOVER_WORKER_URL?.trim();
 const hardcoverYearChartUrl = hardcoverWorkerUrl
   ? new URL('/api/books/read-this-year/giraycoskun.svg', hardcoverWorkerUrl).href
   : '/hardcover-year.svg';
+const hardcoverListenedYearUrl = hardcoverWorkerUrl
+  ? new URL('/api/books/listened-this-year/giraycoskun.svg', hardcoverWorkerUrl).href
+  : '/hardcover-listened-year.svg';
 const currentYear = new Date().getUTCFullYear();
 
 const contactLinks = [
@@ -356,6 +359,12 @@ const hikePosts = allPosts
 					<figure class="mx-auto max-w-lg">
 						<img src={hardcoverYearChartUrl} alt={`Cumulative books read on Hardcover in ${currentYear}.`} width="480" height="380" loading="lazy" decoding="async" class="block h-auto w-full" />
 						<figcaption class="sr-only">Weekly observations of the cumulative Hardcover books-read total for {currentYear}.</figcaption>
+					</figure>
+					<div class="my-4 border-t border-gray-200 dark:border-gray-700"></div>
+					<h3 class="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Listened in {currentYear}</h3>
+					<figure class="mx-auto max-w-lg">
+						<img src={hardcoverListenedYearUrl} alt={`Cumulative audiobook hours listened on Hardcover in ${currentYear}.`} width="480" height="380" loading="lazy" decoding="async" class="block h-auto w-full" />
+						<figcaption class="sr-only">Weekly observations of the cumulative Hardcover listening hours for {currentYear}.</figcaption>
 					</figure>
 				</div>
 			</div>

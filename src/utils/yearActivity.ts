@@ -94,6 +94,41 @@ export function seedYearActivity(
   return { username, year, updatedAt: now.toISOString(), history };
 }
 
+/** Build cumulative calendar-week snapshots of listened hours from dated audiobook reads. */
+export function seedYearActivityHours(
+  username: string,
+  reads: Array<{ date: string; audioSeconds: number | null }>,
+  now = new Date(),
+): YearActivityHistory {
+  const year = now.getUTCFullYear();
+  const today = now.toISOString().slice(0, 10);
+  const start = `${year}-01-01`;
+  const secondsByDate = new Map<string, number>();
+
+  for (const read of reads) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(read.date)
+      || read.date < start
+      || read.date > today
+      || !Number.isFinite(Date.parse(read.date))
+      || new Date(`${read.date}T00:00:00Z`).toISOString().slice(0, 10) !== read.date) {
+      throw new Error(`Invalid ${year} listening date`);
+    }
+    if (typeof read.audioSeconds !== 'number' || !Number.isFinite(read.audioSeconds) || read.audioSeconds < 0) continue;
+    secondsByDate.set(read.date, (secondsByDate.get(read.date) ?? 0) + read.audioSeconds);
+  }
+
+  const history: YearActivityPoint[] = [];
+  let hours = 0;
+  for (let time = Date.UTC(year, 0, 1); time <= Date.parse(today); time += DAY_MS) {
+    const date = new Date(time).toISOString().slice(0, 10);
+    hours += (secondsByDate.get(date) ?? 0) / 3600;
+    const isSunday = new Date(time).getUTCDay() === 0;
+    if (isSunday || date === today) history.push({ date, count: Math.round(hours * 10) / 10 });
+  }
+
+  return { username, year, updatedAt: now.toISOString(), history };
+}
+
 const escapeXml = (value: string) => value.replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
 }[char]!));
@@ -105,6 +140,8 @@ interface YearActivitySvgOptions {
   darkAccent: string;
   snapshot?: boolean;
   archived?: boolean;
+  /** Optional unit appended to the headline number, e.g. "hours". */
+  countUnit?: string;
 }
 
 /** Render a cumulative count chart across the calendar year. */
@@ -121,10 +158,10 @@ export function renderYearActivitySvg(
     : Math.min(Math.max(Date.parse(now.toISOString().slice(0, 10)), start), end);
   const points = weeklyPoints(data.history.filter(point => {
     const time = Date.parse(point.date);
-    return Number.isFinite(time) && time >= start && time <= today && Number.isSafeInteger(point.count) && point.count >= 0;
+    return Number.isFinite(time) && time >= start && time <= today && Number.isFinite(point.count) && point.count >= 0;
   }));
   const latest = points.at(-1);
-  const count = latest ? latest.count.toLocaleString('en-US') : '—';
+  const count = latest ? latest.count.toLocaleString('en-US', { maximumFractionDigits: 1 }) : '—';
   const maximumValue = Math.max(1, ...points.map(point => point.count));
   const roughStep = maximumValue / 4;
   const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, roughStep)));
@@ -165,7 +202,7 @@ export function renderYearActivitySvg(
     .muted { fill: #4b5563; } .grid { stroke: #d1d5db; } .area { fill: ${options.accent}; opacity: .16; } .line { stroke: ${options.accent}; }
     @media (prefers-color-scheme: dark) { text { fill: #f3f4f6; } .muted { fill: #d1d5db; } .grid { stroke: #4b5563; } .area { fill: ${options.darkAccent}; opacity: .2; } .line { stroke: ${options.darkAccent}; } }
   </style>
-  <text x="24" y="43" font-size="40" font-weight="700">${count}</text>
+  <text x="24" y="43" font-size="40" font-weight="700">${count}${options.countUnit ? `<tspan class="muted" font-size="20"> ${escapeXml(options.countUnit)}</tspan>` : ''}</text>
   <text x="456" y="39" text-anchor="end" font-size="16" class="muted">${year}</text>
   ${ticks.map(value => `<line x1="${plotLeft}" x2="${plotRight}" y1="${y(value)}" y2="${y(value)}" class="grid" stroke-dasharray="3 5"/><text x="${plotLeft - 10}" y="${y(value) + 5}" text-anchor="end" class="muted" font-size="14">${value}</text>`).join('')}
   ${areaPath ? `<path d="${areaPath}" class="area"/>` : ''}

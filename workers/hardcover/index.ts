@@ -1,5 +1,16 @@
 import { emptyYearActivity, renderYearActivitySvg, type YearActivityHistory } from '../../src/utils/yearActivity.ts';
-import { archiveCompletedReadingYear, BOOKS_KEY, collectReadingSnapshot, LAST_READ_KEY, type Env, type HardcoverBooks, YEAR_READS_KEY, yearReadsArchiveKey } from './collector.ts';
+import {
+  archiveCompletedReadingYear,
+  BOOKS_KEY,
+  collectReadingSnapshot,
+  LAST_READ_KEY,
+  listenedYearArchiveKey,
+  LISTENED_YEAR_KEY,
+  type Env,
+  type HardcoverBooks,
+  YEAR_READS_KEY,
+  yearReadsArchiveKey,
+} from './collector.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -22,8 +33,9 @@ function jsonResponse(body: unknown, init: ResponseInit = {}) {
 
 export default {
   async scheduled(_event: unknown, env: Env) {
-    // Preserve the completed prior year before the current-year key is replaced.
+    // Preserve the completed prior years before the current-year keys are replaced.
     await archiveCompletedReadingYear(env);
+    await archiveCompletedReadingYear(env, new Date(), LISTENED_YEAR_KEY, listenedYearArchiveKey);
     // Keep the previous successful value if Hardcover is temporarily unavailable.
     await collectReadingSnapshot(env);
   },
@@ -38,18 +50,23 @@ export default {
     const booksPath = '/api/books/currently-reading/giraycoskun';
     const lastReadPath = '/api/books/last-read/giraycoskun';
     const yearPath = '/api/books/read-this-year/giraycoskun.svg';
+    const listenedPath = '/api/books/listened-this-year/giraycoskun.svg';
     const archiveMatch = pathname.match(/^\/api\/books\/read-in\/(\d{4})\/giraycoskun\.svg$/);
-    if (pathname !== booksPath && pathname !== lastReadPath && pathname !== yearPath && !archiveMatch) {
+    const listenedArchiveMatch = pathname.match(/^\/api\/books\/listened-in\/(\d{4})\/giraycoskun\.svg$/);
+    if (pathname !== booksPath && pathname !== lastReadPath && pathname !== yearPath && pathname !== listenedPath && !archiveMatch && !listenedArchiveMatch) {
       return jsonResponse({ error: 'Not found' }, { status: 404 });
     }
 
-    if (pathname === yearPath || archiveMatch) {
+    if (pathname === yearPath || pathname === listenedPath || archiveMatch || listenedArchiveMatch) {
       const now = new Date();
-      const archivedYear = archiveMatch ? Number(archiveMatch[1]) : null;
+      const isListened = pathname === listenedPath || listenedArchiveMatch !== null;
+      const currentKey = isListened ? LISTENED_YEAR_KEY : YEAR_READS_KEY;
+      const archiveKeyFor = isListened ? listenedYearArchiveKey : yearReadsArchiveKey;
+      const archivedYear = archiveMatch ? Number(archiveMatch[1]) : listenedArchiveMatch ? Number(listenedArchiveMatch[1]) : null;
       const stored = archivedYear === null
-        ? await env.HARDCOVER_BOOKS.get<YearActivityHistory>(YEAR_READS_KEY, 'json')
-        : await env.HARDCOVER_BOOKS.get<YearActivityHistory>(yearReadsArchiveKey(archivedYear), 'json')
-          ?? await env.HARDCOVER_BOOKS.get<YearActivityHistory>(YEAR_READS_KEY, 'json');
+        ? await env.HARDCOVER_BOOKS.get<YearActivityHistory>(currentKey, 'json')
+        : await env.HARDCOVER_BOOKS.get<YearActivityHistory>(archiveKeyFor(archivedYear), 'json')
+          ?? await env.HARDCOVER_BOOKS.get<YearActivityHistory>(currentKey, 'json');
       if (archivedYear !== null && stored?.year !== archivedYear) {
         return jsonResponse({ error: 'Archived year not found' }, { status: 404 });
       }
@@ -57,10 +74,13 @@ export default {
         ? emptyYearActivity('giraycoskun', now)
         : stored!;
       const svg = renderYearActivitySvg(activity, {
-        title: archivedYear === null ? 'Hardcover books read this year' : `Hardcover books read in ${archivedYear}`,
-        unit: 'books read',
-        accent: '#7c3aed',
-        darkAccent: '#a78bfa',
+        title: archivedYear === null
+          ? isListened ? 'Hardcover hours listened this year' : 'Hardcover books read this year'
+          : isListened ? `Hardcover hours listened in ${archivedYear}` : `Hardcover books read in ${archivedYear}`,
+        unit: isListened ? 'hours listened' : 'books read',
+        countUnit: isListened ? 'hours' : undefined,
+        accent: isListened ? '#0e7490' : '#7c3aed',
+        darkAccent: isListened ? '#22d3ee' : '#a78bfa',
         snapshot: archivedYear === null && activity !== stored,
         archived: archivedYear !== null,
       }, now);
