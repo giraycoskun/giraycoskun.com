@@ -200,6 +200,7 @@
       this.showLoading();
 
       try {
+        const base = this.config.apiUrl.replace(/\/+$/, "");
         const endpoint =
           this.config.bookType === "last-read"
             ? `/api/books/last-read/${this.config.username}`
@@ -209,7 +210,7 @@
         const timeout = setTimeout(() => controller.abort(), this.config.requestTimeout);
         let response;
         try {
-          response = await fetch(`${this.config.apiUrl}${endpoint}`, {
+          response = await fetch(`${base}${endpoint}`, {
             signal: controller.signal,
             headers: { Accept: "application/json" },
           });
