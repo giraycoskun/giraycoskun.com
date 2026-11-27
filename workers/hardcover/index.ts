@@ -1,5 +1,5 @@
 import { emptyYearActivity, renderYearActivitySvg, type YearActivityHistory } from '../../src/utils/yearActivity.ts';
-import { archiveCompletedReadingYear, BOOKS_KEY, collectReadingSnapshot, type Env, type HardcoverBooks, YEAR_READS_KEY, yearReadsArchiveKey } from './collector.ts';
+import { archiveCompletedReadingYear, BOOKS_KEY, collectReadingSnapshot, LAST_READ_KEY, type Env, type HardcoverBooks, YEAR_READS_KEY, yearReadsArchiveKey } from './collector.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -36,9 +36,10 @@ export default {
 
     const pathname = new URL(request.url).pathname;
     const booksPath = '/api/books/currently-reading/giraycoskun';
+    const lastReadPath = '/api/books/last-read/giraycoskun';
     const yearPath = '/api/books/read-this-year/giraycoskun.svg';
     const archiveMatch = pathname.match(/^\/api\/books\/read-in\/(\d{4})\/giraycoskun\.svg$/);
-    if (pathname !== booksPath && pathname !== yearPath && !archiveMatch) {
+    if (pathname !== booksPath && pathname !== lastReadPath && pathname !== yearPath && !archiveMatch) {
       return jsonResponse({ error: 'Not found' }, { status: 404 });
     }
 
@@ -74,9 +75,12 @@ export default {
       });
     }
 
-    const books = await env.HARDCOVER_BOOKS.get<HardcoverBooks>(BOOKS_KEY, 'json');
-    if (!books) return jsonResponse({ error: 'Books have not been collected yet' }, { status: 503 });
-    return new Response(request.method === 'HEAD' ? null : JSON.stringify(books), {
+    const storedBooks = await env.HARDCOVER_BOOKS.get<HardcoverBooks>(
+      pathname === lastReadPath ? LAST_READ_KEY : BOOKS_KEY,
+      'json',
+    );
+    if (!storedBooks) return jsonResponse({ error: 'Books have not been collected yet' }, { status: 503 });
+    return new Response(request.method === 'HEAD' ? null : JSON.stringify(storedBooks), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'public, max-age=300, stale-while-revalidate=3600',

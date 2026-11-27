@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import worker from './index.ts';
-import { archiveCompletedReadingYear, BOOKS_KEY, collectReadingSnapshot, YEAR_READS_KEY, yearReadsArchiveKey } from './collector.ts';
+import { archiveCompletedReadingYear, BOOKS_KEY, collectReadingSnapshot, LAST_READ_KEY, YEAR_READS_KEY, yearReadsArchiveKey } from './collector.ts';
 
 function storage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -16,7 +16,7 @@ function storage(initial = {}) {
   };
 }
 
-test('collector fetches current books and seeds this-year weekly history in one year-aware GraphQL request', async () => {
+test('collector fetches current books, recent reads and seeds this-year weekly history in one year-aware GraphQL request', async () => {
   const env = storage();
   const now = new Date('2026-11-04T06:00:00Z');
   const result = await collectReadingSnapshot(env, now, async (url, options) => {
@@ -25,6 +25,7 @@ test('collector fetches current books and seeds this-year weekly history in one 
     const body = JSON.parse(options.body);
     assert.deepEqual(body.variables, { username: 'giraycoskun', yearStart: '2026-01-01', nextYearStart: '2027-01-01' });
     assert.match(body.query, /user_book_reads: \{ finished_at:/);
+    assert.match(body.query, /recent_reads: user_books/);
     return Response.json({ data: {
       user_books: [{ book: { title: 'Book', slug: 'book', image: null } }],
       user_books_aggregate: { aggregate: { count: 2 } },
@@ -32,19 +33,36 @@ test('collector fetches current books and seeds this-year weekly history in one 
         { user_book_reads: [{ finished_at: '2026-01-02' }] },
         { user_book_reads: [{ finished_at: '2026-10-31' }] },
       ],
+      recent_reads: [
+        { book: { title: 'Older', slug: 'older', image: null }, user_book_reads: [{ finished_at: '2026-10-05' }] },
+        { book: { title: 'Newest', slug: 'newest', image: null }, user_book_reads: [{ finished_at: '2026-11-01' }] },
+        { book: { title: 'Unfinished', slug: 'unfinished', image: null }, user_book_reads: [{ finished_at: null }] },
+      ],
     } });
   });
   assert.equal(result.books.count, 1);
+  assert.deepEqual(result.recentReads.books.map(({ book }) => book.slug), ['newest', 'older']);
   assert.equal(result.yearlyReads.history.length, 45);
   assert.deepEqual(result.yearlyReads.history[0], { date: '2026-01-04', count: 1 });
   assert.deepEqual(result.yearlyReads.history.at(-1), { date: '2026-11-04', count: 2 });
-  assert.deepEqual(env.writes.map(([key]) => key), [BOOKS_KEY, YEAR_READS_KEY]);
+  assert.deepEqual(env.writes.map(([key]) => key), [BOOKS_KEY, LAST_READ_KEY, YEAR_READS_KEY]);
+});
+
+test('worker serves recently read books from the last-read endpoint', async () => {
+  const env = storage({
+    [LAST_READ_KEY]: { count: 1, books: [{ book: { title: 'X', slug: 'x', image: null } }], updatedAt: '2026-11-04T06:00:00.000Z' },
+  });
+  const response = await worker.fetch(new Request('https://worker.test/api/books/last-read/giraycoskun'), env);
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.count, 1);
+  assert.equal(body.books[0].book.slug, 'x');
 });
 
 test('collector rejects an invalid yearly count without replacing cached data', async () => {
   const env = storage();
   await assert.rejects(collectReadingSnapshot(env, new Date('2026-11-04'), async () => Response.json({ data: {
-    user_books: [], user_books_aggregate: { aggregate: { count: null } },
+    user_books: [], user_books_aggregate: { aggregate: { count: null } }, recent_reads: [],
   } })));
   assert.equal(env.writes.length, 0);
 });
