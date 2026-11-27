@@ -4,6 +4,7 @@ import BlogPostCard from "../components/BlogPostCard.astro";
 import GalleryGrid from "../components/GalleryGrid.astro";
 import ProfileCard from "../components/ProfileCard.astro";
 import { Image } from "astro:assets";
+import userIcon from "../assets/generated/user-icon.svg";
 import { getCollection } from "astro:content";
 
 // Fetch latest 3 published posts
@@ -147,38 +148,91 @@ const contactLinks = [
           Explore
         </h2>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {
-          explorePages.map((page) => (
-            <a
-              href={page.href}
-              class="glass-card group flex h-full flex-col rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-emerald-400/60"
+      <div class="relative">
+        {/* Connector lasers (lg+): dashed beams from the center to the hovered card */}
+        <svg
+          id="explore-links"
+          xmlns="http://www.w3.org/2000/svg"
+          class="pointer-events-none absolute inset-0 z-0 hidden h-full w-full overflow-visible lg:block"
+          aria-hidden="true"
+        >
+          {explorePages.map((_, i) => (
+            <line
+              id={`explore-link-${i}`}
+              class="explore-link-line"
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="0"
+            ></line>
+          ))}
+        </svg>
+
+        <div
+          id="explore-map"
+          class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:gap-x-4 lg:gap-y-10"
+        >
+          {
+            explorePages.map((page, i) => (
+              <a
+                href={page.href}
+                data-explore-point={i}
+                class:list={[
+                  // Star layout (lg+): 0 = top point, 1 = upper-right, 2 = lower-right,
+                  // 3 = lower-left, 4 = upper-left. Cards tilt slightly outward like star tips.
+                  "glass-card group relative z-10 flex h-full flex-col rounded-2xl p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-400/60 lg:hover:rotate-0",
+                  i === 0 && "sm:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-1",
+                  i === 1 && "lg:col-start-5 lg:row-start-2 lg:rotate-6",
+                  i === 2 && "lg:col-start-4 lg:row-start-3 lg:rotate-6",
+                  i === 3 && "lg:col-start-2 lg:row-start-3 lg:-rotate-6",
+                  i === 4 && "lg:col-start-1 lg:row-start-2 lg:-rotate-6",
+                ]}
+              >
+                <span class="flex items-center justify-between gap-2">
+                  <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
+                    {page.label}
+                  </h3>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="shrink-0 text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity group-hover:opacity-100"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </span>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">{page.description}</p>
+              </a>
+            ))
+          }
+          {/* Center of the star: galaxy emblem */}
+          <div
+            id="explore-center"
+            class="hidden cursor-crosshair justify-self-center self-center lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-2 lg:flex lg:items-center lg:justify-center"
+            aria-hidden="true"
+          >
+            <div
+              class="glass-rim flex h-24 w-24 items-center justify-center rounded-full shadow-lg shadow-emerald-500/20 transition-transform duration-300 hover:scale-110 xl:h-28 xl:w-28"
             >
-              <span class="flex items-center justify-between gap-2">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
-                  {page.label}
-                </h3>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="shrink-0 text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity group-hover:opacity-100"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </span>
-              <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">{page.description}</p>
-            </a>
-          ))
-        }
+              <Image
+                src={userIcon}
+                alt=""
+                class="h-20 w-auto xl:h-24"
+                width={224}
+                height={232}
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -394,6 +448,48 @@ const contactLinks = [
         opacity: 0;
       }
     }
+
+    /* Explore star: dashed laser beams from the center to the hovered card(s) */
+    .explore-link-line {
+      opacity: 0;
+      stroke: rgb(16 185 129 / 0.8);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 7 9;
+      transition: opacity 0.25s ease;
+    }
+
+    :global(.dark) .explore-link-line {
+      stroke: rgb(52 211 153 / 0.9);
+    }
+
+    .explore-link-line.is-active {
+      opacity: 1;
+      filter: drop-shadow(0 0 4px rgb(110 231 183 / 0.9))
+        drop-shadow(0 0 12px rgb(52 211 153 / 0.55))
+        drop-shadow(0 0 24px rgb(16 185 129 / 0.35));
+      animation: explore-laser-pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes explore-laser-pulse {
+      0%,
+      100% {
+        stroke-opacity: 1;
+      }
+      50% {
+        stroke-opacity: 0.6;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .explore-link-line {
+        transition: opacity 0.25s ease;
+      }
+
+      .explore-link-line.is-active {
+        animation: none;
+      }
+    }
   </style>
 
   <script>
@@ -480,6 +576,77 @@ const contactLinks = [
         if (event.key === "Escape" && !modal.classList.contains("hidden")) {
           closeModal();
         }
+      });
+    })();
+
+    // Explore star: draw an arrow from the galaxy center to the hovered section
+    (function () {
+      const map = document.getElementById("explore-map");
+      const center = document.getElementById("explore-center");
+      const svg = document.getElementById("explore-links");
+      if (!map || !center || !svg) return;
+
+      const cards = Array.from(
+        map.querySelectorAll<HTMLElement>("[data-explore-point]"),
+      );
+      const lines = Array.from(
+        svg.querySelectorAll<SVGLineElement>(".explore-link-line"),
+      );
+      if (cards.length === 0 || lines.length !== cards.length) return;
+
+      function activate(i: number) {
+        const mapRect = map!.getBoundingClientRect();
+        const c = center!.getBoundingClientRect();
+        const r = cards[i].getBoundingClientRect();
+
+        const x1 = c.left + c.width / 2 - mapRect.left;
+        const y1 = c.top + c.height / 2 - mapRect.top;
+        const cx = r.left + r.width / 2 - mapRect.left;
+        const cy = r.top + r.height / 2 - mapRect.top;
+
+        // Trim the line so the arrow tip lands on the card's edge, not under it
+        const dx = cx - x1;
+        const dy = cy - y1;
+        const hw = r.width / 2 + 6;
+        const hh = r.height / 2 + 6;
+        const scale = Math.min(
+          dx !== 0 ? hw / Math.abs(dx) : Infinity,
+          dy !== 0 ? hh / Math.abs(dy) : Infinity,
+        );
+        const x2 = cx - dx * scale;
+        const y2 = cy - dy * scale;
+
+        const line = lines[i];
+        line.setAttribute("x1", String(x1));
+        line.setAttribute("y1", String(y1));
+        line.setAttribute("x2", String(x2));
+        line.setAttribute("y2", String(y2));
+        line.classList.add("is-active");
+      }
+
+      function deactivate() {
+        lines.forEach((line) => line.classList.remove("is-active"));
+      }
+
+      cards.forEach((card, i) => {
+        card.addEventListener("mouseenter", () => activate(i));
+        card.addEventListener("mouseleave", deactivate);
+        card.addEventListener("focus", () => activate(i));
+        card.addEventListener("blur", deactivate);
+      });
+
+      // Hovering the galaxy center fires lasers to every section at once
+      center.addEventListener("mouseenter", () => {
+        lines.forEach((line, i) => {
+          line.style.transitionDelay = `${i * 90}ms`;
+          activate(i);
+        });
+      });
+      center.addEventListener("mouseleave", () => {
+        lines.forEach((line) => {
+          line.style.transitionDelay = "0ms";
+        });
+        deactivate();
       });
     })();
   </script>
