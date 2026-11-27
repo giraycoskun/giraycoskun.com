@@ -7,15 +7,31 @@ lastUpdated: 2026-11-27
 
 Notes from running `amp orb provider` on my own machines with the Docker dispatch. Install the CLI first, register a provider under Settings → Orbs, and copy the `aop_live_…` token.
 
-```sh
+<figure class="my-6 rounded-xl border border-zinc-200 bg-zinc-950 p-3 shadow-md dark:border-zinc-800">
+  <img
+    src="/images/amp/self-hosted-orbs-diagram-dark.avif"
+    alt="Diagram of self-hosted amp orbs: `amp orb provider` opens a connection to ampcode.com, which sends clients; the provider spawns an orb per thread on your infrastructure with no inbound ports, and each orb connects back to its thread"
+    class="mx-auto h-auto w-full rounded-lg"
+    width="1774"
+    height="887"
+    loading="lazy"
+    decoding="async"
+  />
+</figure>
+
+```sh title="Install the Amp CLI"
 curl -fsSL https://ampcode.com/install.sh | sh
+```
+
+```sh title="Install the desktop app"
+brew install --cask amp-app
 ```
 
 ## macOS
 
 ### Running manually
 
-```bash
+```bash title="dispatch.sh"
 #!/usr/bin/env bash
 # dispatch.sh — Apple Silicon; swap to amd64 image/platform on Intel hosts
 set -euo pipefail
@@ -41,7 +57,7 @@ esac
 ```
 
 
-```sh
+```sh title="Start the provider"
 chmod +x dispatch.sh
 export AMP_ORB_PROVIDER_TOKEN="aop_live_…"
 export ORB_IMAGE=us-central1-docker.pkg.dev/amp-prod-0/amp-orb/amp-orb-arm64:latest
@@ -50,8 +66,7 @@ amp orb provider "$(pwd)/dispatch.sh"
 
 ### Running via launchd service
 
-```xml
-<!-- ~/Library/LaunchAgents/dev.giraycoskun.amp-orb-provider.plist -->
+```xml title="~/Library/LaunchAgents/dev.giraycoskun.amp-orb-provider.plist"
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
   "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -88,7 +103,7 @@ amp orb provider "$(pwd)/dispatch.sh"
 </plist>
 ```
 
-```sh
+```sh title="Load and inspect the service"
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dev.giraycoskun.amp-orb-provider.plist
 launchctl kickstart -k gui/$(id -u)/dev.giraycoskun.amp-orb-provider
 launchctl print gui/$(id -u)/dev.giraycoskun.amp-orb-provider | head -20
@@ -96,8 +111,7 @@ launchctl print gui/$(id -u)/dev.giraycoskun.amp-orb-provider | head -20
 
 ## Linux
 
-```ini
-# ~/.config/systemd/user/amp-orb-provider.service
+```ini title="~/.config/systemd/user/amp-orb-provider.service"
 [Unit]
 Description=Amp orb provider
 
@@ -111,7 +125,7 @@ Restart=on-failure
 WantedBy=default.target
 ```
 
-```sh
+```sh title="Enable and follow the logs"
 systemctl --user daemon-reload
 systemctl --user enable --now amp-orb-provider
 loginctl enable-linger $USER   # keep it alive after logout
@@ -122,9 +136,15 @@ journalctl --user -u amp-orb-provider -f
 
 Passing the idle command as a container command only worked for a single orb:
 
-```diff
+```diff title="dispatch.sh — the idle-command fix"
 -      --cpus 4 --memory 8G "$image" sleep infinity
 +      --cpus 4 --memory 8G --entrypoint sleep "$image" infinity
 ```
 
 With `"$image" sleep infinity` the arguments go to the image's default entrypoint. The first orb came up, but extra orbs did not survive — the containers exited right after starting and `amp orb bootstrap` never ran, so threads stayed stuck in setup. Pinning `--entrypoint sleep` and passing `infinity` separately turns every container into a plain idle process that ignores whatever entrypoint the image ships, and multiple orbs then run side by side.
+
+## Sources
+
+- [Amp documentation][amp-docs]
+
+[amp-docs]: https://ampcode.com/docs

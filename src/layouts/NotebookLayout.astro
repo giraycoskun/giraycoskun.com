@@ -309,6 +309,32 @@ const nextPage = currentPageIndex >= 0 ? pages[currentPageIndex + 1] : undefined
     @apply my-5 overflow-x-auto rounded-lg px-4 pt-12 pb-4 text-sm;
   }
 
+  /* Titled code blocks (fence meta: ```lang title="…") rendered by the
+     code-block-titles Shiki transformer in astro.config.mjs */
+  .notebook-content :global(.code-block) {
+    @apply my-5 overflow-hidden rounded-lg shadow-md;
+  }
+
+  .notebook-content :global(.code-title) {
+    @apply flex items-center bg-[#1b2026] px-4 py-2.5 font-mono text-xs text-zinc-400;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  /* macOS-style traffic lights before the title text */
+  .notebook-content :global(.code-title::before) {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 9999px;
+    background: #ff5f57;
+    box-shadow: 16px 0 0 #febc2e, 32px 0 0 #28c840;
+    margin-right: 36px;
+  }
+
+  .notebook-content :global(.code-block pre) {
+    @apply my-0 rounded-none pt-4;
+  }
+
   .notebook-content :global(img) {
     @apply my-5 h-auto max-w-full rounded-lg border border-gray-200 dark:border-gray-700;
   }
