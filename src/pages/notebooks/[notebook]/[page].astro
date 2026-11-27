@@ -45,7 +45,7 @@ export async function getStaticPaths() {
 
 const { notebook, page, pages } = Astro.props;
 const { Content, headings } = await render(page);
-const date = page.data.updatedAt ?? page.data.createdAt;
+const date = page.data.lastUpdated ?? page.data.createdAt;
 const readingTime = calculateReadingTime(page.body ?? '');
 ---
 

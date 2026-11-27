@@ -33,7 +33,7 @@ const notebooksCollection = defineCollection({
     title: z.string().min(1),
     description: z.string().min(1),
     createdAt: z.date(),
-    updatedAt: z.date().optional(),
+    lastUpdated: z.date().optional(),
     order: z.number().int().nonnegative().optional(),
     cover: z.object({
       image: image(),

@@ -26,6 +26,14 @@ export function getNotebookPages(
   return entries
     .filter((entry) => entry.id.startsWith(`${notebookId}/`))
     .sort((a, b) => {
+      // Most recently updated first; within the same date, fall back to the
+      // curated `order` field, then the title.
+      const dateDifference =
+        (b.data.lastUpdated ?? b.data.createdAt).getTime() -
+        (a.data.lastUpdated ?? a.data.createdAt).getTime();
+
+      if (dateDifference) return dateDifference;
+
       const orderDifference =
         (a.data.order ?? Number.MAX_SAFE_INTEGER) -
         (b.data.order ?? Number.MAX_SAFE_INTEGER);
@@ -35,7 +43,7 @@ export function getNotebookPages(
 }
 
 export function getNotebookDate(notebook: NotebookEntry): Date {
-  return notebook.data.updatedAt ?? notebook.data.createdAt;
+  return notebook.data.lastUpdated ?? notebook.data.createdAt;
 }
 
 export function getNotebookPageHref(

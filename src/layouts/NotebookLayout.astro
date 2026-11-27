@@ -26,7 +26,7 @@ const formattedDate = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 }).format(date);
 const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
-const isUpdated = Boolean((page ?? notebook).data.updatedAt);
+const isUpdated = Boolean((page ?? notebook).data.lastUpdated);
 const cover = !page && notebook.data.cover
   ? await getImage({ src: notebook.data.cover.image, width: 1200, format: 'webp' })
   : undefined;

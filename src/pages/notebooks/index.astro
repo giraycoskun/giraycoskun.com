@@ -9,7 +9,7 @@ const entries = await getCollection('notebooks');
 const notebooks = entries
   .filter(isNotebookIndex)
   .sort((a, b) =>
-    (b.data.updatedAt ?? b.data.createdAt).getTime() - (a.data.updatedAt ?? a.data.createdAt).getTime()
+    (b.data.lastUpdated ?? b.data.createdAt).getTime() - (a.data.lastUpdated ?? a.data.createdAt).getTime()
   )
   .map((notebook) => ({
     notebook,
