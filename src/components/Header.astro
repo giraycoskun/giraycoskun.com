@@ -18,33 +18,26 @@ const isActive = (href: string) =>
 <header class="glass-nav sticky top-0 z-50 text-white">
   <nav class="container mx-auto px-6 py-4">
     <div class="flex justify-between items-center">
-      {/* Desktop links */}
-      <div class="hidden lg:flex items-center font-bold text-xl">
-        <div class="w-px h-6 bg-white opacity-30 mx-2" aria-hidden="true"></div>
-        
-        {navItems.map((item) => (
-          <>
-            <a 
-              href={item.href} 
-              aria-current={isActive(item.href) ? (currentPath === item.href ? 'page' : 'location') : undefined}
-              class:list={['hover:text-emerald-200 px-3', isActive(item.href) ? 'text-emerald-300' : 'text-white']}
-            >
-              {item.label}
-            </a>
-            <div class="w-px h-6 bg-white opacity-30 mx-2" aria-hidden="true"></div>
-          </>
-        ))}
-      </div>
-
-      {/* Logo/Brand */}
-      <a
-        href="/"
-        class="ml-auto mr-2 bg-linear-to-r from-emerald-300 via-teal-200 to-sky-300 bg-clip-text text-xl font-semibold tracking-tight text-transparent"
-      >
-        giraycoskun
-      </a>
-
+      {/* Menu sections + theme toggle */}
       <div class="flex items-center gap-2">
+        {/* Desktop links */}
+        <div class="hidden lg:flex items-center font-bold text-xl">
+          <div class="w-px h-6 bg-white opacity-30 mx-2" aria-hidden="true"></div>
+
+          {navItems.map((item) => (
+            <>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? (currentPath === item.href ? 'page' : 'location') : undefined}
+                class:list={['hover:text-emerald-200 px-3', isActive(item.href) ? 'text-emerald-300' : 'text-white']}
+              >
+                {item.label}
+              </a>
+              <div class="w-px h-6 bg-white opacity-30 mx-2" aria-hidden="true"></div>
+            </>
+          ))}
+        </div>
+
         <button
           id="theme-toggle"
           type="button"
@@ -79,6 +72,14 @@ const isActive = (href: string) =>
           </svg>
         </button>
       </div>
+
+      {/* Logo/Brand — alone on the right */}
+      <a
+        href="/"
+        class="bg-linear-to-r from-emerald-300 via-teal-200 to-sky-300 bg-clip-text text-xl font-semibold tracking-tight text-transparent"
+      >
+        giraycoskun
+      </a>
     </div>
 
   </nav>
