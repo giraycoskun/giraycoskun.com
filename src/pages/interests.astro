@@ -60,7 +60,7 @@ const hikePosts = allPosts
 
 <Layout title="Interests" description="My interests: hiking trails in Bavaria and beyond, books on Hardcover and films on Letterboxd">
 	<div class="container mx-auto px-6 py-12 bg-paper dark:bg-gray-900">
-		<div class="flex items-center justify-between mb-8">
+		<div class="flex items-center justify-between mb-10">
 			<h1 class="text-4xl font-bold text-gray-800 dark:text-gray-100">
 				My Interests
 			</h1>
@@ -74,141 +74,188 @@ const hikePosts = allPosts
 			</a>
 		</div>
 
-		{/* Statistics Section */}
-		<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-			<StatCard
-				label="Total Distance"
-				value={totalDistance.toFixed(1)}
-				unit="km"
-			/>
-			<StatCard
-				label="Total Elevation"
-				value={totalElevation.toLocaleString()}
-				unit="m"
-			/>
-			<StatCard
-				label="Total Hikes"
-				value={totalHikes.toString()}
-				unit="tracks"
-			/>
-		</div>
-
-		{/* Filters Section */}
-		<div class="flex flex-col md:flex-row gap-4 items-start md:items-end mb-8">
-			<div>
-				<label for="tag-filter" class="block text-sm text-gray-700 dark:text-gray-300 mb-1">
-					Tag
-				</label>
-				<select
-					id="tag-filter"
-					class="rounded border-gray-200 dark:border-gray-700 px-3 py-2 bg-paper dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-				>
-					{allTags.map((tag) => (
-						<option value={tag}>{tag}</option>
-					))}
-				</select>
-			</div>
-
-			<div>
-				<label for="region-filter" class="block text-sm text-gray-700 dark:text-gray-300 mb-1">
-					Region
-				</label>
-				<select
-					id="region-filter"
-					class="rounded border-gray-200 dark:border-gray-700 px-3 py-2 bg-paper dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-				>
-					{allRegions.map((region) => (
-						<option value={region}>{region}</option>
-					))}
-				</select>
-			</div>
-
-			<div class="ml-auto">
-				<p id="filter-count" class="text-sm text-gray-600 dark:text-gray-400">
-					Showing {hikes.length} tracks
-				</p>
-			</div>
-		</div>
-
-		{/* Hikes Section */}
-		<h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">
-			Hiking Tracks
-		</h2>
-		<div id="hikes-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-			{hikesWithPosts.map(({ hike, relatedPost }, index) => (
-				<div
-					class="hike-card-wrapper"
-					data-index={index}
-					data-tags={JSON.stringify(hike.tags || [])}
-					data-region={hike.region || ''}
-				>
-					<HikeCard hike={hike} relatedPost={relatedPost} />
+		{/* Section tabs — switching swaps the content below in place */}
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10" role="tablist" aria-label="Interest sections">
+			<button
+				type="button"
+				id="tab-hiking"
+				data-tab-button="panel-hiking"
+				class="glass-card interest-tab group flex h-full flex-col rounded-2xl p-6 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-400/60"
+				role="tab"
+				aria-selected="true"
+				aria-controls="panel-hiking"
+			>
+				<div class="flex items-center justify-between gap-3">
+					<h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
+						Hiking
+					</h2>
+					<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600 dark:text-emerald-400" aria-hidden="true">
+						<path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+					</svg>
 				</div>
-			))}
-		</div>
-
-		{/* Pagination Controls */}
-		<div id="pagination" class="mt-8 flex items-center justify-center gap-3">
-			<button
-				id="prev-btn"
-				class="px-3 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded disabled:opacity-40"
-			>
-				Previous
+				<p class="mt-3 text-sm text-gray-600 dark:text-gray-300">
+					Trails, tracks and trips in Bavaria and beyond — with distance and elevation stats, filters and a gallery.
+				</p>
+				<div class="mt-6 flex flex-wrap gap-2">
+					<span class="glass-pill rounded-full px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">{totalHikes} tracks</span>
+					<span class="glass-pill rounded-full px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">{totalDistance.toFixed(0)} km</span>
+					<span class="glass-pill rounded-full px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">{totalElevation.toLocaleString()} m up</span>
+				</div>
 			</button>
 
-			<div id="page-buttons" class="flex items-center gap-2">
-				{/* Page buttons will be injected by JavaScript */}
+			<button
+				type="button"
+				id="tab-library"
+				data-tab-button="panel-library"
+				class="glass-card interest-tab group flex h-full flex-col rounded-2xl p-6 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-400/60"
+				role="tab"
+				aria-selected="false"
+				aria-controls="panel-library"
+			>
+				<div class="flex items-center justify-between gap-3">
+					<h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-300">
+						Books &amp; Films
+					</h2>
+					<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-600 dark:text-emerald-400" aria-hidden="true">
+						<path d="M2 6s1.5-2 5-2 5 2 5 2v14s-1.5-1-5-1-5 1-5 1V6z" />
+						<path d="M12 6s1.5-2 5-2 5 2 5 2v14s-1.5-1-5-1-5 1-5 1V6z" />
+					</svg>
+				</div>
+				<p class="mt-3 text-sm text-gray-600 dark:text-gray-300">
+					Live dashboards from my Hardcover and Letterboxd profiles — currently reading, latest watches and yearly charts.
+				</p>
+				<div class="mt-6 flex flex-wrap gap-2">
+					<span class="glass-pill rounded-full px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">Hardcover</span>
+					<span class="glass-pill rounded-full px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">Letterboxd</span>
+				</div>
+			</button>
+		</div>
+
+		{/* Hiking panel */}
+		<div id="panel-hiking" role="tabpanel" aria-labelledby="tab-hiking">
+			{/* Statistics Section */}
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+				<StatCard label="Total Distance" value={totalDistance.toFixed(1)} unit="km" />
+				<StatCard label="Total Elevation" value={totalElevation.toLocaleString()} unit="m" />
+				<StatCard label="Total Hikes" value={totalHikes.toString()} unit="tracks" />
 			</div>
 
-			<button
-				id="next-btn"
-				class="px-3 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded disabled:opacity-40"
-			>
-				Next
-			</button>
-		</div>
+			{/* Filters Section */}
+			<div class="flex flex-col md:flex-row gap-4 items-start md:items-end mb-8">
+				<div>
+					<label for="tag-filter" class="block text-sm text-gray-700 dark:text-gray-300 mb-1">
+						Tag
+					</label>
+					<select
+						id="tag-filter"
+						class="rounded border-gray-200 dark:border-gray-700 px-3 py-2 bg-paper dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+					>
+						{allTags.map((tag) => (
+							<option value={tag}>{tag}</option>
+						))}
+					</select>
+				</div>
 
-		{/* Hiking Blog Posts Section */}
-		{hikePosts.length > 0 && (
+				<div>
+					<label for="region-filter" class="block text-sm text-gray-700 dark:text-gray-300 mb-1">
+						Region
+					</label>
+					<select
+						id="region-filter"
+						class="rounded border-gray-200 dark:border-gray-700 px-3 py-2 bg-paper dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+					>
+						{allRegions.map((region) => (
+							<option value={region}>{region}</option>
+						))}
+					</select>
+				</div>
+
+				<div class="ml-auto">
+					<p id="filter-count" class="text-sm text-gray-600 dark:text-gray-400">
+						Showing {hikes.length} tracks
+					</p>
+				</div>
+			</div>
+
+			{/* Hikes Section */}
+			<h2 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">
+				Hiking Tracks
+			</h2>
+			<div id="hikes-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+				{hikesWithPosts.map(({ hike, relatedPost }, index) => (
+					<div
+						class="hike-card-wrapper"
+						data-index={index}
+						data-tags={JSON.stringify(hike.tags || [])}
+						data-region={hike.region || ''}
+					>
+						<HikeCard hike={hike} relatedPost={relatedPost} />
+					</div>
+				))}
+			</div>
+
+			{/* Pagination Controls */}
+			<div id="pagination" class="mt-8 flex items-center justify-center gap-3">
+				<button
+					id="prev-btn"
+					class="px-3 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded disabled:opacity-40"
+				>
+					Previous
+				</button>
+
+				<div id="page-buttons" class="flex items-center gap-2">
+					{/* Page buttons will be injected by JavaScript */}
+				</div>
+
+				<button
+					id="next-btn"
+					class="px-3 py-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded disabled:opacity-40"
+				>
+					Next
+				</button>
+			</div>
+
+			{/* Hiking Blog Posts Section */}
+			{hikePosts.length > 0 && (
+				<section class="mt-12">
+					<h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
+						Hiking Blog
+					</h2>
+					<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+						{hikePosts.map((post) => (
+							<BlogPostCard
+								title={post.data.title}
+								slug={post.id}
+								createdAt={post.data.createdAt}
+								description={post.data.description}
+								tags={post.data.tags}
+								author={{
+									name: post.data.author.name,
+									avatar: post.data.author.avatar,
+								}}
+								coverImage={post.data.coverImage}
+							/>
+						))}
+					</div>
+				</section>
+			)}
+
+			{/* Gallery Section */}
 			<section class="mt-12">
 				<h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
-					Hiking Blog
+					Hiking Gallery
 				</h2>
-				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-					{hikePosts.map((post, i) => (
-						<BlogPostCard
-							title={post.data.title}
-							slug={post.id}
-							createdAt={post.data.createdAt}
-							description={post.data.description}
-							tags={post.data.tags}
-							author={{
-								name: post.data.author.name,
-								avatar: post.data.author.avatar,
-							}}
-							coverImage={post.data.coverImage}
-						/>
-					))}
-				</div>
+				<GalleryGrid limit={8} tag="hike" />
 			</section>
-		)}
+		</div>
 
-		{/* Gallery Section */}
-		<section class="mt-12">
-			<h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-4">
-				Hiking Gallery
-			</h2>
-			<GalleryGrid limit={8} tag="hike" />
-		</section>
-	</div>
-
-	{/* Books Dashboard: Hardcover */}
-	<section aria-labelledby="hardcover-title" class="section-tint-muted py-12">
-		<div class="container mx-auto px-6">
-			<div class="glass-panel mx-auto w-full max-w-4xl overflow-hidden">
-				<div class="flex items-center justify-between gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-700 md:px-6">
-					<h2 id="hardcover-title" class="flex items-center gap-3 text-xl font-semibold text-gray-900 dark:text-gray-100">
-						<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjN7QYrtvLUg4xfLwP8wVQJhs3S0lWvuC_zJm_9RKVvQ&s" alt="" width="24" height="24" class="rounded-full" />
+		{/* Books & Films panel */}
+		<div id="panel-library" role="tabpanel" aria-labelledby="tab-library" class="hidden">
+			{/* Books Dashboard: Hardcover */}
+			<div aria-labelledby="hardcover-title" class="glass-panel mx-auto max-w-3xl overflow-hidden">
+				<div class="flex items-center justify-between gap-4 border-b border-gray-200 px-4 py-3 dark:border-gray-700 md:px-5">
+					<h2 id="hardcover-title" class="flex items-center gap-2.5 text-lg font-semibold text-gray-900 dark:text-gray-100">
+						<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjN7QYrtvLUg4xfLwP8wVQJhs3S0lWvuC_zJm_9RKVvQ&s" alt="" width="20" height="20" class="rounded-full" />
 						Hardcover
 					</h2>
 					<a
@@ -226,27 +273,43 @@ const hikePosts = allPosts
 						</svg>
 					</a>
 				</div>
-				<div class="p-5 md:p-6">
-					<h3 class="mb-3 font-semibold text-gray-900 dark:text-gray-100">Currently reading</h3>
-					<div
-						data-hardcover-widget
-						data-username="giraycoskun"
-						data-api-url={hardcoverWorkerUrl ?? ""}
-						id="hardcover-widget"
-					></div>
-					<div class="my-6 border-t border-gray-200 dark:border-gray-700"></div>
-					<h3 class="mb-2 font-semibold text-gray-900 dark:text-gray-100">Read in {currentYear}</h3>
-					<figure class="mx-auto max-w-2xl">
+				<div class="p-4 md:p-5">
+					<h3 class="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Currently reading</h3>
+					<div class="mx-auto max-w-xl">
+						<div
+							data-hardcover-widget
+							data-book-type="currently-reading"
+							data-variant="compact"
+							data-username="giraycoskun"
+							data-api-url={hardcoverWorkerUrl ?? ""}
+							id="hardcover-widget"
+						></div>
+					</div>
+					<div class="my-4 border-t border-gray-200 dark:border-gray-700"></div>
+					<h3 class="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Recently read</h3>
+					<div class="mx-auto max-w-xl">
+						<div
+							data-hardcover-widget
+							data-book-type="last-read"
+							data-variant="compact"
+							data-username="giraycoskun"
+							data-api-url={hardcoverWorkerUrl ?? ""}
+							id="hardcover-recent-widget"
+						></div>
+					</div>
+					<div class="my-4 border-t border-gray-200 dark:border-gray-700"></div>
+					<h3 class="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Read in {currentYear}</h3>
+					<figure class="mx-auto max-w-lg">
 						<img src={hardcoverYearChartUrl} alt={`Cumulative books read on Hardcover in ${currentYear}.`} width="480" height="380" loading="lazy" decoding="async" class="block h-auto w-full" />
 						<figcaption class="sr-only">Weekly observations of the cumulative Hardcover books-read total for {currentYear}.</figcaption>
 					</figure>
 				</div>
 			</div>
-		</div>
-	</section>
 
-	{/* Films Dashboard: Letterboxd */}
-	<WatchlistCard />
+			{/* Films Dashboard: Letterboxd */}
+			<WatchlistCard />
+		</div>
+	</div>
 
 	{/* Contact Section */}
 	<section aria-labelledby="interests-contact-title" class="section-tint py-12">
@@ -352,6 +415,52 @@ const hikePosts = allPosts
 	{/* Image Lightbox */}
 	<ImageLightbox />
 </Layout>
+
+<style>
+	/* Active tab card highlight */
+	.interest-tab[aria-selected='true'] {
+		border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+		box-shadow: var(--glass-hover-shadow), var(--glass-inner);
+	}
+
+	.interest-tab[aria-selected='true'] h2 {
+		color: var(--color-accent);
+	}
+</style>
+
+<script>
+	// Tab switching: swaps the content panels below the tab cards in place
+	const tabButtons = Array.from(
+		document.querySelectorAll<HTMLElement>('[data-tab-button]'),
+	);
+	const panels = Array.from(
+		document.querySelectorAll<HTMLElement>('[role="tabpanel"][id^="panel-"]'),
+	);
+
+	function selectTab(panelId: string) {
+		tabButtons.forEach((btn) => {
+			const selected = btn.dataset.tabButton === panelId;
+			btn.setAttribute('aria-selected', String(selected));
+		});
+		panels.forEach((panel) => {
+			panel.classList.toggle('hidden', panel.id !== panelId);
+		});
+	}
+
+	tabButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			selectTab(btn.dataset.tabButton || '');
+			// Reflect the active section in the URL hash without jumping
+			history.replaceState(null, '', `#${btn.dataset.tabButton?.replace('panel-', '')}`);
+		});
+	});
+
+	// Open the section matching the URL hash on load (e.g. /interests#library)
+	const initialPanel = `panel-${location.hash.slice(1)}`;
+	if (location.hash && panels.some((panel) => panel.id === initialPanel)) {
+		selectTab(initialPanel);
+	}
+</script>
 
 <script>
 	// Client-side filtering and pagination

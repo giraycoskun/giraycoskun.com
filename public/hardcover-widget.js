@@ -23,6 +23,7 @@
     minColumnWidth: "120px",
     gap: "1rem",
     showPoweredBy: false,
+    variant: "",
     limit: 4, // Add this - null means no limit
     requestTimeout: 10000,
   };
@@ -156,6 +157,32 @@
                 padding: 1.5rem 0.5rem 0.5rem;
             }
         }
+
+        /* Compact variant for dashboard panels */
+        .hardcover-widget.hw-compact .hw-books-grid {
+            gap: 0.5rem;
+        }
+
+        .hardcover-widget.hw-compact .hw-book-cover {
+            border-radius: 4px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+        }
+
+        .hardcover-widget.hw-compact .hw-book-item:hover .hw-book-cover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .hardcover-widget.hw-compact .hw-book-title-overlay {
+            font-size: 0.7rem;
+            padding: 1.25rem 0.5rem 0.5rem;
+        }
+
+        .hardcover-widget.hw-compact .hw-loading,
+        .hardcover-widget.hw-compact .hw-empty-state,
+        .hardcover-widget.hw-compact .hw-error {
+            padding: 1.25rem;
+            font-size: 0.85rem;
+        }
     `;
 
   // Main widget class
@@ -169,6 +196,10 @@
     init() {
       // Add widget class
       this.element.classList.add("hardcover-widget");
+
+      if (this.config.variant) {
+        this.element.classList.add(`hw-${this.config.variant}`);
+      }
 
       // Set CSS variables
       this.element.style.setProperty("--hw-max-width", this.config.maxWidth);
@@ -268,8 +299,11 @@
     }
 
     showEmptyState() {
-      this.element.innerHTML =
-        '<div class="hw-empty-state">No books currently being read</div>';
+      const message =
+        this.config.bookType === "last-read"
+          ? "No finished reads recorded yet"
+          : "No books currently being read";
+      this.element.innerHTML = `<div class="hw-empty-state">${message}</div>`;
     }
 
     renderBooks(books) {
@@ -350,6 +384,7 @@
       if (element.dataset.minColumnWidth)
         config.minColumnWidth = element.dataset.minColumnWidth;
       if (element.dataset.gap) config.gap = element.dataset.gap;
+      if (element.dataset.variant) config.variant = element.dataset.variant;
       if (element.dataset.showPoweredBy !== undefined) {
         config.showPoweredBy = element.dataset.showPoweredBy !== "false";
       }
