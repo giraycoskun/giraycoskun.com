@@ -23,21 +23,23 @@ set -euo pipefail
 case "$ORB_OPERATION" in
   spawn)
     image="$ORB_IMAGE"
-    docker image inspect "${ORB_SNAPSHOT_ID-}" >/dev/null 2>&1 && image="$ORB_SNAPSHOT_ID"
-    docker start "$ORB_ID" 2>/dev/null ||
-      docker run --init --platform linux/arm64 -d --name "$ORB_ID" \
-        --shm-size=1g --cpus 4 --memory 8G --entrypoint sleep "$image" infinity
-    docker exec -d --env ORB_TOKEN "$ORB_ID" amp orb bootstrap
+    if [ -n "${ORB_SNAPSHOT_ID-}" ] && container image inspect "$ORB_SNAPSHOT_ID" >/dev/null 2>&1; then
+      image="$ORB_SNAPSHOT_ID"
+    fi
+    container start "$ORB_ID" 2>/dev/null || container run -d --name "$ORB_ID" \
+      --cpus 4 --memory 8G --entrypoint sleep "$image" infinity
+    container exec -d --env ORB_TOKEN "$ORB_ID" amp orb bootstrap
     ;;
   pause)
-    docker stop "$ORB_ID"
-    [ -z "${ORB_SNAPSHOT_ID-}" ] || docker commit "$ORB_ID" "$ORB_SNAPSHOT_ID"
+    container stop "$ORB_ID"
+    [ -z "${ORB_SNAPSHOT_ID-}" ] || container commit "$ORB_ID" "$ORB_SNAPSHOT_ID"
     ;;
   delete)
-    docker rm -f "$ORB_ID"
+    container delete --force "$ORB_ID"
     ;;
 esac
 ```
+
 
 ```sh
 chmod +x dispatch.sh
