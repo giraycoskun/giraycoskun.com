@@ -60,7 +60,7 @@ const description = 'Long-form notes and practical references on software, art, 
                 <p class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                   {pages.map((page) => (
                     <a
-                      class="marker-highlight inline-block font-semibold text-gray-800 transition-colors hover:text-emerald-700 dark:text-gray-100 dark:hover:text-emerald-300"
+                      class="marker-highlight inline-block font-semibold text-base text-gray-800 transition-colors hover:text-emerald-700 dark:text-gray-100 dark:hover:text-emerald-300"
                       href={getNotebookPageHref(notebook, page)}
                     >
                       {page.data.title}
