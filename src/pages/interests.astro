@@ -6,6 +6,8 @@ import StatCard from '../components/StatCard.astro';
 import ImageLightbox from '../components/ImageLightbox.astro';
 import GalleryGrid from '../components/GalleryGrid.astro';
 import WatchlistCard from '../components/WatchlistCard.astro';
+import { Image } from 'astro:assets';
+import interestsHero from '../assets/interests-hero-lines.png';
 import { getCollection } from 'astro:content';
 import { hikes } from '../data/hikes';
 import {
@@ -64,14 +66,6 @@ const hikePosts = allPosts
 			<h1 class="text-4xl font-bold text-gray-800 dark:text-gray-100">
 				My Interests
 			</h1>
-			<a
-				href="https://trails.giraycoskun.dev/trails"
-				target="_blank"
-				rel="noopener noreferrer"
-				class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white px-4 py-2 rounded shadow"
-			>
-				Go to Trails →
-			</a>
 		</div>
 
 		{/* Section tabs — switching swaps the content below in place */}
@@ -82,7 +76,7 @@ const hikePosts = allPosts
 				data-tab-button="panel-hiking"
 				class="glass-card interest-tab group flex h-full flex-col rounded-2xl p-6 text-left transition-all hover:-translate-y-0.5 hover:border-emerald-400/60"
 				role="tab"
-				aria-selected="true"
+				aria-selected="false"
 				aria-controls="panel-hiking"
 			>
 				<div class="flex items-center justify-between gap-3">
@@ -162,8 +156,38 @@ const hikePosts = allPosts
 			</button>
 		</div>
 
+		{/* Clear strip below the cards where the illustration shows, above the contact section */}
+		<div id="interests-hero" class="mx-auto max-w-5xl">
+			<Image
+				src={interestsHero}
+				alt=""
+				class="block h-auto w-full dark:invert"
+				width={1536}
+				height={1024}
+				loading="eager"
+				aria-hidden="true"
+			/>
+		</div>
+		<noscript>
+			<style>
+				#interests-hero { display: none; }
+				#panel-hiking { display: block; }
+			</style>
+		</noscript>
+
 		{/* Hiking panel */}
-		<div id="panel-hiking" role="tabpanel" aria-labelledby="tab-hiking">
+		<div id="panel-hiking" role="tabpanel" aria-labelledby="tab-hiking" class="hidden">
+			<div class="flex justify-end mb-4">
+				<a
+					href="https://trails.giraycoskun.dev/trails"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white px-4 py-2 rounded shadow"
+				>
+					Go to Trails →
+				</a>
+			</div>
+
 			{/* Statistics Section */}
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
 				<StatCard label="Total Distance" value={totalDistance.toFixed(1)} unit="km" />
@@ -458,32 +482,127 @@ const hikePosts = allPosts
 	.interest-tab[aria-selected='true'] h2 {
 		color: var(--color-accent);
 	}
+
+	/* Hardcover history disclosure */
+	#hardcover-history summary::-webkit-details-marker {
+		display: none;
+	}
+
+	#hardcover-history[open] .history-chevron {
+		transform: rotate(90deg);
+	}
 </style>
 
 <script>
-	// Tab switching: swaps the content panels below the tab cards in place
+	// Hardcover history: discover archived yearly snapshots on first expand.
+	// The worker keeps a permanent copy of both graphs for each completed year
+	// and answers 404 for years without a snapshot, so probe before embedding.
+	(function () {
+		const details = document.getElementById('hardcover-history');
+		const grid = document.getElementById('hardcover-history-grid');
+		const empty = document.getElementById('hardcover-history-empty');
+		const base = details?.dataset.workerUrl?.trim();
+		if (!details || !grid || !empty || !base) {
+			empty?.classList.remove('hidden');
+			return;
+		}
+
+		let loaded = false;
+
+		async function loadHistory() {
+			if (loaded) return;
+			loaded = true;
+
+			const currentYear = new Date().getUTCFullYear();
+			const candidates: number[] = [];
+			for (let year = currentYear - 6; year < currentYear; year++) candidates.push(year);
+
+			const probe = (url: string) =>
+				fetch(url, { method: 'HEAD' }).then((res) => res.ok).catch(() => false);
+
+			const results = await Promise.all(candidates.map(async (year) => ({
+				year,
+				readsOk: await probe(new URL(`/api/books/read-in/${year}/giraycoskun.svg`, base).href),
+				listenedOk: await probe(new URL(`/api/books/listened-in/${year}/giraycoskun.svg`, base).href),
+			})));
+
+			const archived = results
+				.filter((result) => result.readsOk || result.listenedOk)
+				.sort((a, b) => b.year - a.year);
+
+			if (archived.length === 0) {
+				empty.classList.remove('hidden');
+				return;
+			}
+
+			for (const { year, readsOk, listenedOk } of archived) {
+				const section = document.createElement('div');
+				section.className = 'grid grid-cols-1 gap-4';
+				const heading = document.createElement('h4');
+				heading.textContent = String(year);
+				heading.className = 'text-sm font-semibold text-gray-900 dark:text-gray-100';
+				section.appendChild(heading);
+				if (readsOk) section.appendChild(makeFigure(`/api/books/read-in/${year}/giraycoskun.svg`, `Cumulative books read on Hardcover in ${year}.`, 'Books read'));
+				if (listenedOk) section.appendChild(makeFigure(`/api/books/listened-in/${year}/giraycoskun.svg`, `Cumulative audiobook hours listened on Hardcover in ${year}.`, 'Hours listened'));
+				grid.appendChild(section);
+			}
+
+			function makeFigure(path: string, alt: string, label: string): HTMLElement {
+				const figure = document.createElement('figure');
+				const img = document.createElement('img');
+				img.src = new URL(path, base).href;
+				img.alt = alt;
+				img.loading = 'lazy';
+				img.decoding = 'async';
+				img.className = 'block h-auto w-full rounded-md ring-1 ring-black/10 dark:ring-white/10';
+				figure.appendChild(img);
+				const caption = document.createElement('figcaption');
+				caption.className = 'mt-1 text-xs text-gray-600 dark:text-gray-400';
+				caption.textContent = label;
+				figure.appendChild(caption);
+				return figure;
+			}
+		}
+
+		details.addEventListener('toggle', () => {
+			if ((details as HTMLDetailsElement).open) void loadHistory();
+		});
+	})();
+</script>
+
+<script>
+	// Tab switching: swaps the content panels below the tab cards in place.
+	// With no selection, the overview illustration is shown instead.
 	const tabButtons = Array.from(
 		document.querySelectorAll<HTMLElement>('[data-tab-button]'),
 	);
 	const panels = Array.from(
 		document.querySelectorAll<HTMLElement>('[role="tabpanel"][id^="panel-"]'),
 	);
+	const hero = document.getElementById('interests-hero');
 
 	function selectTab(panelId: string) {
 		tabButtons.forEach((btn) => {
-			const selected = btn.dataset.tabButton === panelId;
-			btn.setAttribute('aria-selected', String(selected));
+			btn.setAttribute('aria-selected', String(btn.dataset.tabButton === panelId));
 		});
 		panels.forEach((panel) => {
 			panel.classList.toggle('hidden', panel.id !== panelId);
 		});
+		// Idle state keeps the clear strip so the illustration stays visible
+		if (hero) hero.classList.toggle('hidden', panelId !== '');
 	}
 
 	tabButtons.forEach((btn) => {
 		btn.addEventListener('click', () => {
-			selectTab(btn.dataset.tabButton || '');
-			// Reflect the active section in the URL hash without jumping
-			history.replaceState(null, '', `#${btn.dataset.tabButton?.replace('panel-', '')}`);
+			const panelId = btn.dataset.tabButton || '';
+			// Clicking the active tab returns to the overview
+			const isSelected = btn.getAttribute('aria-selected') === 'true';
+			selectTab(isSelected ? '' : panelId);
+			history.replaceState(
+				null,
+				'',
+				isSelected || !panelId ? location.pathname : `#${panelId.replace('panel-', '')}`,
+			);
 		});
 	});
 
