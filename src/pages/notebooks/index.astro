@@ -75,24 +75,3 @@ const description = 'Long-form notes and practical references on software, art, 
     </ul>
   </section>
 </Layout>
-
-<style>
-  /* Hand-drawn highlighter stroke behind notebook page titles */
-  .marker-highlight {
-    padding: 0 0.2rem;
-    transform: rotate(-0.6deg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M4 24C40 16 78 27 118 21S178 15 196 23' fill='none' stroke='%23facc15' stroke-opacity='.55' stroke-width='17' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-size: 100% 0.9em;
-    background-position: 0 68%;
-    background-repeat: no-repeat;
-  }
-
-  .marker-highlight:hover {
-    transform: rotate(0deg);
-    background-size: 100% 1em;
-  }
-
-  :global(.dark) .marker-highlight {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M4 24C40 16 78 27 118 21S178 15 196 23' fill='none' stroke='%23fbbf24' stroke-opacity='.32' stroke-width='17' stroke-linecap='round'/%3E%3C/svg%3E");
-  }
-</style>
