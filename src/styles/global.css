@@ -19,18 +19,18 @@
   --color-accent: rgb(5 150 105);
   --color-accent-hover: rgb(4 120 87);
 
-  /* Translucent / glassmorphism tokens */
-  --glass-bg: rgba(255, 253, 247, 0.55);
-  --glass-bg-strong: rgba(255, 253, 247, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-border-soft: rgba(17, 24, 39, 0.08);
+  /* Translucent / glassmorphism tokens (contrasted light gray in light mode) */
+  --glass-bg: rgba(229, 231, 235, 0.6);
+  --glass-bg-strong: rgba(229, 231, 235, 0.85);
+  --glass-border: rgba(209, 213, 219, 0.8);
+  --glass-border-soft: rgba(17, 24, 39, 0.1);
   --glass-inner: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   --glass-shadow: 0 24px 60px -28px rgba(17, 24, 39, 0.35);
   --glass-hover-shadow: 0 32px 72px -30px rgba(5, 150, 105, 0.4);
   --glass-blur: 18px;
 
   /* Section washes that let the aurora show through */
-  --section-tint: rgba(255, 255, 255, 0.22);
+  --section-tint: rgba(209, 213, 219, 0.5);
   --section-tint-muted: rgba(239, 228, 209, 0.32);
 
   --aurora-opacity: 0.8;
