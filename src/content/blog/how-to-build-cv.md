@@ -4,7 +4,7 @@ createdAt: 2026-03-05
 updatedAt: 2026-03-05
 description: How I build a date-stamped LaTeX CV in GitHub, update my hosted CV via webhook server, and sync my personal site CV with GitHub Actions.
 tags: [developer, devops, github-actions]
-coverImage: "https://images.giraycoskun.dev/blog-banner-how-build-cv.png"
+coverImage: "https://images.giraycoskun.dev/blog-banners/automate-CV-deployment.png"
 imageCredit:
   name: "OpenAI"
 author:
