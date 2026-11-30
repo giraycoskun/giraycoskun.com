@@ -28,7 +28,8 @@ export function parseWatchlistCount(html: string): number {
     throw new Error('Letterboxd did not return the expected public watchlist');
   }
   const container = html.match(/<div\b(?=[^>]*\bclass=["'][^"']*\bjs-watchlist-content\b[^"']*["'])[^>]*\bdata-num-entries=["'](\d+)["'][^>]*>/i);
-  const heading = html.match(/<span\b[^>]*\bclass=["'][^"']*\bjs-watchlist-count\b[^"']*["'][^>]*>\s*([\d,]+)(?:&nbsp;|\s)+films?\s*<\/span>/i);
+  // Letterboxd labels the count either "films" or "titles" depending on the page variant.
+  const heading = html.match(/<span\b[^>]*\bclass=["'][^"']*\bjs-watchlist-count\b[^"']*["'][^>]*>\s*([\d,]+)(?:&nbsp;|\s)+(?:films?|titles?)\s*<\/span>/i);
   if (!container || !heading) throw new Error('Watchlist total missing; refusing to record zero');
   const count = Number(container[1]);
   if (!Number.isSafeInteger(count) || count < 0 || count !== Number(heading[1].replaceAll(',', ''))) {

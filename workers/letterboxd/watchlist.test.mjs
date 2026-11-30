@@ -8,7 +8,7 @@ import { archiveCompletedDiaryYear, collectDiary, collectWatchlist, collectYearl
 import diarySnapshot from '../../src/data/diarySnapshot.json' with { type: 'json' };
 import snapshot from '../../src/data/watchlistSnapshot.json' with { type: 'json' };
 
-const html = (count, heading = count) => `<head><meta content="https://letterboxd.com/giraycoskun/watchlist/" property="og:url"></head><body class="screen-member-child-page watchlist wide"><div class="cols-2 js-watchlist-content" data-num-entries="${count}"><span class="js-watchlist-count">${heading}&nbsp;films</span></div></body>`;
+const html = (count, heading = count, noun = 'films') => `<head><meta content="https://letterboxd.com/giraycoskun/watchlist/" property="og:url"></head><body class="screen-member-child-page watchlist wide"><div class="cols-2 js-watchlist-content" data-num-entries="${count}"><span class="js-watchlist-count">${heading}&nbsp;${noun}</span></div></body>`;
 const observation = (date, count = 97) => ({ username: 'giraycoskun', updatedAt: `${date}T06:00:00.000Z`, history: [{ date, count }] });
 function storage(value = null, expectedKey = HISTORY_KEY) {
   const writes = [];
@@ -38,10 +38,11 @@ test('extracts verified totals from the current page shape including zero and th
   assert.equal(parseWatchlistCount(html(97)), 97);
   assert.equal(parseWatchlistCount(html(1234, '1,234')), 1234);
   assert.equal(parseWatchlistCount(html(0)), 0);
+  assert.equal(parseWatchlistCount(html(88, 88, 'titles')), 88);
 });
 
 test('rejects challenges, wrong profiles, missing totals and conflicting totals', () => {
-  for (const page of ['<html>Challenge</html>', html(97).replace('giraycoskun', 'another-user'), html(97).replace('js-watchlist-count', 'poster-count'), html(97, 96)]) {
+  for (const page of ['<html>Challenge</html>', html(97).replace('giraycoskun', 'another-user'), html(97).replace('js-watchlist-count', 'poster-count'), html(97, 96), html(97, 97, 'movies')]) {
     assert.throws(() => parseWatchlistCount(page));
   }
 });
@@ -264,4 +265,23 @@ test('completed Letterboxd years are archived and served from a permanent galler
   const response = await worker.fetch(new Request('https://worker.test/watched-in/2026.svg'), env);
   assert.equal(response.status, 200);
   assert.match(await response.text(), /Letterboxd films watched in 2026: 220 films watched in 2026/);
+});
+
+test('the scheduled run names the failing collection and still records the successful ones', async () => {
+  const env = mapStorage();
+  const fetcher = async (url) => {
+    if (url === 'https://letterboxd.com/giraycoskun/watchlist/') {
+      return new Response('Challenge', { headers: { 'Content-Type': 'text/html' } });
+    }
+    if (url === 'https://letterboxd.com/giraycoskun/rss/') {
+      return new Response(diaryFeed(), { headers: { 'Content-Type': 'application/rss+xml' } });
+    }
+    return new Response(yearDiary(2), { headers: { 'Content-Type': 'text/html' } });
+  };
+  await assert.rejects(worker.scheduled(null, env, undefined, fetcher), error => {
+    assert.ok(error instanceof AggregateError);
+    assert.match(error.message, /One or more Letterboxd collections failed \(watchlist: Error: Letterboxd did not return the expected public watchlist\)/);
+    return true;
+  });
+  assert.deepEqual(env.writes.map(([key]) => key).sort(), [DIARY_KEY, YEAR_DIARY_KEY].sort());
 });

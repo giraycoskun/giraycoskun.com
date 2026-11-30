@@ -13,13 +13,25 @@ const JSON_HEADERS = {
 };
 
 export default {
-  async scheduled(_event: unknown, env: Env) {
+  async scheduled(_event: unknown, env: Env, _ctx: unknown, fetcher: typeof fetch = fetch) {
     // Preserve the completed prior year before the current-year key is replaced.
     await archiveCompletedDiaryYear(env);
     // Run independently so a temporary failure in one source does not prevent the other update.
-    const results = await Promise.allSettled([collectWatchlist(env), collectDiary(env), collectYearlyDiary(env)]);
-    const failures = results.filter(result => result.status === 'rejected');
-    if (failures.length) throw new AggregateError(failures.map(result => result.reason), 'One or more Letterboxd collections failed');
+    const collectors = { watchlist: collectWatchlist(env, new Date(), fetcher), diary: collectDiary(env, new Date(), fetcher), 'yearly diary': collectYearlyDiary(env, new Date(), fetcher) } as const;
+    const settled = await Promise.all(Object.entries(collectors).map(async ([name, promise]) => {
+      try {
+        await promise;
+        return null;
+      } catch (reason) {
+        return `${name}: ${String(reason)}`;
+      }
+    }));
+    const reasons = settled.filter((reason): reason is string => reason !== null);
+    if (reasons.length) {
+      const summary = reasons.join('; ');
+      console.error('Letterboxd collection failures', summary);
+      throw new AggregateError(reasons, `One or more Letterboxd collections failed (${summary})`);
+    }
   },
 
   async fetch(request: Request, env: Env): Promise<Response> {
