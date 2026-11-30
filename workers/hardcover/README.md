@@ -13,6 +13,9 @@ Public endpoints:
   the current year's completed-book count. The books-read chart counts physical
   and e-book reads only: audiobook listens are excluded (they feed the
   listening-hours chart) and comics/graphic novels are excluded from both charts.
+  Counted reads mirror Hardcover's own stats: every read finished in the year
+  (re-reads included, one entry per book), with a read's format and listened
+  seconds falling back to the book's edition and then the book itself.
 - `/api/books/read-in/{year}/giraycoskun.svg` — a permanent completed-year chart
   used by the gallery.
 

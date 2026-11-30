@@ -28,7 +28,8 @@ interface GraphQLResponse {
     user_books?: HardcoverBook[];
     user_books_aggregate?: { aggregate?: { count?: number } | null };
     yearly_books?: Array<{
-      book?: { cached_tags?: unknown } | null;
+      book?: { cached_tags?: unknown; audio_seconds?: number | null } | null;
+      edition?: { audio_seconds?: number | null; reading_format_id?: number | null } | null;
       user_book_reads?: Array<{
         finished_at?: string | null;
         edition?: { audio_seconds?: number | null; reading_format_id?: number | null } | null;
@@ -78,11 +79,15 @@ const QUERY = `
     ) {
       book {
         cached_tags(path: "Genre")
+        audio_seconds
+      }
+      edition {
+        audio_seconds
+        reading_format_id
       }
       user_book_reads(
         where: { finished_at: { _gte: $yearStart, _lt: $nextYearStart } }
         order_by: { finished_at: asc }
-        limit: 1
       ) {
         finished_at
         edition {
@@ -114,11 +119,25 @@ const QUERY = `
 /** Hardcover edition reading_format_id for audiobooks ("Listened"). */
 const AUDIOBOOK_FORMAT_ID = 2;
 
-/** True when the finished read is an audiobook listen, not a page read. */
-function isAudiobookRead(read: { edition?: { audio_seconds?: number | null; reading_format_id?: number | null } | null }): boolean {
-  const edition = read.edition;
-  return edition?.reading_format_id === AUDIOBOOK_FORMAT_ID
-    || (typeof edition?.audio_seconds === 'number' && Number.isFinite(edition.audio_seconds) && edition.audio_seconds > 0);
+interface ReadRow {
+  finished_at?: string | null;
+  edition?: { audio_seconds?: number | null; reading_format_id?: number | null } | null;
+}
+
+interface YearlyBookEntry {
+  book?: { cached_tags?: unknown; audio_seconds?: number | null } | null;
+  edition?: { audio_seconds?: number | null; reading_format_id?: number | null } | null;
+  user_book_reads?: ReadRow[];
+}
+
+/** The read's format falls back to the book entry's edition, as Hardcover stats resolve it. */
+function readFormatId(read: ReadRow, entry: YearlyBookEntry): number | null {
+  return read.edition?.reading_format_id ?? entry.edition?.reading_format_id ?? null;
+}
+
+/** Listened seconds fall back to the book entry's edition, then the book, as Hardcover stats resolve them. */
+function listenedSeconds(read: ReadRow, entry: YearlyBookEntry): number | null {
+  return read.edition?.audio_seconds ?? entry.edition?.audio_seconds ?? entry.book?.audio_seconds ?? null;
 }
 
 /** True when the book is tagged Comics or Graphic Novels in its Hardcover genres. */
@@ -209,25 +228,31 @@ export async function collectReadingSnapshot(
   if (!Array.isArray(yearlyBooks) || yearlyBooks.length !== yearlyCount) {
     throw new Error('Hardcover returned incomplete yearly read dates');
   }
-  const yearlyReadRecords = yearlyBooks.map((entry) => {
-    const read = entry.user_book_reads?.[0];
-    const finishedAt = read?.finished_at;
-    if (typeof finishedAt !== 'string') throw new Error('Hardcover returned an invalid finished date');
-    return {
-      date: finishedAt.slice(0, 10),
-      audioSeconds: read?.edition?.audio_seconds ?? null,
-      audiobook: isAudiobookRead(read ?? {}),
-      comic: isComicBook(entry.book?.cached_tags),
-    };
+  // Counted reads, as Hardcover's stats resolve them: every read finished in the
+  // year, with format and seconds falling back to the book entry's edition.
+  const yearlyEntries = yearlyBooks.map((entry) => {
+    const reads = entry.user_book_reads ?? [];
+    if (reads.length === 0) throw new Error('Hardcover returned no reads for a finished book');
+    const comic = isComicBook(entry.book?.cached_tags);
+    const readDates: string[] = [];
+    const listened: Array<{ date: string; audioSeconds: number | null }> = [];
+    for (const read of reads) {
+      const finishedAt = read.finished_at;
+      if (typeof finishedAt !== 'string') throw new Error('Hardcover returned an invalid finished date');
+      const date = finishedAt.slice(0, 10);
+      if (readFormatId(read, entry) === AUDIOBOOK_FORMAT_ID) {
+        listened.push({ date, audioSeconds: listenedSeconds(read, entry) });
+      } else if (!comic) {
+        // The books-read chart counts physical and e-book reads only; audiobooks
+        // feed the listening-hours chart and comics/graphic novels count in
+        // neither. A book counts once, at its earliest counted read.
+        readDates.push(date);
+      }
+    }
+    return { comic, readDates, listened };
   });
-  // The books-read chart counts physical and e-book reads only; audiobooks feed
-  // the listening-hours chart and comics/graphic novels count in neither.
-  const yearlyDates = yearlyReadRecords
-    .filter(read => !read.audiobook && !read.comic)
-    .map(read => read.date);
-  const listenedRecords = yearlyReadRecords
-    .filter(read => read.audiobook)
-    .map(({ date, audioSeconds }) => ({ date, audioSeconds }));
+  const yearlyDates = yearlyEntries.flatMap(entry => entry.readDates.slice(0, 1));
+  const listenedRecords = yearlyEntries.flatMap(entry => entry.listened);
 
   const result: HardcoverBooks = {
     count: books.length,
