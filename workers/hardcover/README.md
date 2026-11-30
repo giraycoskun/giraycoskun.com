@@ -10,7 +10,9 @@ Public endpoints:
 
 - `/api/books/currently-reading/giraycoskun` — current book JSON.
 - `/api/books/read-this-year/giraycoskun.svg` — cumulative weekly observations for
-  the current year's completed-book count.
+  the current year's completed-book count. The books-read chart counts physical
+  and e-book reads only: audiobook listens are excluded (they feed the
+  listening-hours chart) and comics/graphic novels are excluded from both charts.
 - `/api/books/read-in/{year}/giraycoskun.svg` — a permanent completed-year chart
   used by the gallery.
 

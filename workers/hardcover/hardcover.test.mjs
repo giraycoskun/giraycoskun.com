@@ -34,13 +34,17 @@ test('collector fetches current books, recent reads and seeds this-year weekly h
     const body = JSON.parse(options.body);
     assert.deepEqual(body.variables, { username: 'giraycoskun', yearStart: '2026-01-01', nextYearStart: '2027-01-01' });
     assert.match(body.query, /user_book_reads: \{ finished_at:/);
+    assert.match(body.query, /cached_tags\(path: "Genre"\)/);
+    assert.match(body.query, /reading_format_id/);
     assert.match(body.query, /recent_reads: user_books/);
     return Response.json({ data: {
       user_books: [{ book: { title: 'Book', slug: 'book', image: null } }],
-      user_books_aggregate: { aggregate: { count: 2 } },
+      user_books_aggregate: { aggregate: { count: 4 } },
       yearly_books: [
-        { user_book_reads: [{ finished_at: '2026-01-02' }] },
-        { user_book_reads: [{ finished_at: '2026-10-31', edition: { audio_seconds: 36000 } }] },
+        { book: { cached_tags: [{ tag: 'Fantasy', category: 'Genre' }] }, user_book_reads: [{ finished_at: '2026-01-02' }] },
+        { book: { cached_tags: [] }, user_book_reads: [{ finished_at: '2026-10-31', edition: { audio_seconds: 36000, reading_format_id: 2 } }] },
+        { book: { cached_tags: [{ tag: 'Comics', category: 'Genre' }] }, user_book_reads: [{ finished_at: '2026-03-15' }] },
+        { book: { cached_tags: [{ tag: 'Graphic Novels' }] }, user_book_reads: [{ finished_at: '2026-06-20', edition: { audio_seconds: null, reading_format_id: 2 } }] },
       ],
       recent_reads: [
         { book: { title: 'Older', slug: 'older', image: null }, user_book_reads: [{ finished_at: '2026-10-05' }] },
@@ -53,7 +57,8 @@ test('collector fetches current books, recent reads and seeds this-year weekly h
   assert.deepEqual(result.recentReads.books.map(({ book }) => book.slug), ['newest', 'older']);
   assert.equal(result.yearlyReads.history.length, 45);
   assert.deepEqual(result.yearlyReads.history[0], { date: '2026-01-04', count: 1 });
-  assert.deepEqual(result.yearlyReads.history.at(-1), { date: '2026-11-04', count: 2 });
+  // Audiobooks and comics are excluded from the books-read chart.
+  assert.deepEqual(result.yearlyReads.history.at(-1), { date: '2026-11-04', count: 1 });
   assert.equal(result.yearlyListening.history.length, 45);
   assert.deepEqual(result.yearlyListening.history.at(-1), { date: '2026-11-04', count: 10 });
   assert.deepEqual(env.writes.map(([key]) => key), [BOOKS_KEY, LAST_READ_KEY, YEAR_READS_KEY, LISTENED_YEAR_KEY]);
@@ -124,5 +129,5 @@ test('completed Hardcover years are archived and served from a permanent gallery
 
   const response = await worker.fetch(new Request('https://worker.test/api/books/read-in/2026/giraycoskun.svg'), env);
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /Hardcover books read in 2026: 52 books read in 2026/);
+  assert.match(await response.text(), /Hardcover books read in 2026 \(audiobooks and comics excluded\): 52 books read in 2026/);
 });

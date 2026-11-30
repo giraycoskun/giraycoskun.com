@@ -357,8 +357,8 @@ const hikePosts = allPosts
 					<div class="my-4 border-t border-gray-200 dark:border-gray-700"></div>
 					<h3 class="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Read in {currentYear}</h3>
 					<figure class="mx-auto max-w-lg">
-						<img src={hardcoverYearChartUrl} alt={`Cumulative books read on Hardcover in ${currentYear}.`} width="480" height="380" loading="lazy" decoding="async" class="block h-auto w-full" />
-						<figcaption class="sr-only">Weekly observations of the cumulative Hardcover books-read total for {currentYear}.</figcaption>
+						<img src={hardcoverYearChartUrl} alt={`Cumulative books read on Hardcover in ${currentYear}, excluding audiobooks and comics.`} width="480" height="380" loading="lazy" decoding="async" class="block h-auto w-full" />
+						<figcaption class="sr-only">Weekly observations of the cumulative Hardcover books-read total (audiobooks and comics excluded) for {currentYear}.</figcaption>
 					</figure>
 					<div class="my-4 border-t border-gray-200 dark:border-gray-700"></div>
 					<h3 class="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Listened in {currentYear}</h3>
@@ -575,7 +575,7 @@ const hikePosts = allPosts
 				heading.textContent = String(year);
 				heading.className = 'text-sm font-semibold text-gray-900 dark:text-gray-100';
 				section.appendChild(heading);
-				if (readsOk) section.appendChild(makeFigure(`/api/books/read-in/${year}/giraycoskun.svg`, `Cumulative books read on Hardcover in ${year}.`, 'Books read'));
+				if (readsOk) section.appendChild(makeFigure(`/api/books/read-in/${year}/giraycoskun.svg`, `Cumulative books read on Hardcover in ${year}, excluding audiobooks and comics.`, 'Books read (no audiobooks or comics)'));
 				if (listenedOk) section.appendChild(makeFigure(`/api/books/listened-in/${year}/giraycoskun.svg`, `Cumulative audiobook hours listened on Hardcover in ${year}.`, 'Hours listened'));
 				grid.appendChild(section);
 			}

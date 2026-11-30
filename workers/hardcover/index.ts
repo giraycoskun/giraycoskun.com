@@ -75,8 +75,8 @@ export default {
         : stored!;
       const svg = renderYearActivitySvg(activity, {
         title: archivedYear === null
-          ? isListened ? 'Hardcover hours listened this year' : 'Hardcover books read this year'
-          : isListened ? `Hardcover hours listened in ${archivedYear}` : `Hardcover books read in ${archivedYear}`,
+          ? isListened ? 'Hardcover hours listened this year' : 'Hardcover books read this year (audiobooks and comics excluded)'
+          : isListened ? `Hardcover hours listened in ${archivedYear}` : `Hardcover books read in ${archivedYear} (audiobooks and comics excluded)`,
         unit: isListened ? 'hours listened' : 'books read',
         countUnit: isListened ? 'hours' : undefined,
         accent: isListened ? '#0e7490' : '#7c3aed',
