@@ -33,8 +33,18 @@ const requestOptions = (accept: string): RequestInit => ({
   redirect: 'manual',
 });
 
-export async function collectWatchlist(env: Env, now = new Date(), fetcher: typeof fetch = fetch) {
-  const response = await fetcher(WATCHLIST_URL, requestOptions('text/html'));
+export const BLOCKED_RETRY_DELAY_MS = 3_000;
+
+/** Letterboxd's bot protection serves occasional one-off 403s; retry once after a short delay. */
+export async function fetchWith403Retry(url: string, init: RequestInit, fetcher: typeof fetch, retryDelayMs: number = BLOCKED_RETRY_DELAY_MS): Promise<Response> {
+  const response = await fetcher(url, init);
+  if (response.status !== 403) return response;
+  await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+  return fetcher(url, init);
+}
+
+export async function collectWatchlist(env: Env, now = new Date(), fetcher: typeof fetch = fetch, retryDelayMs: number = BLOCKED_RETRY_DELAY_MS) {
+  const response = await fetchWith403Retry(WATCHLIST_URL, requestOptions('text/html'), fetcher, retryDelayMs);
   if (!response.ok) throw new Error(`Letterboxd returned HTTP ${response.status}`);
   if (!response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Expected Letterboxd HTML');
   const count = parseWatchlistCount(await response.text());
@@ -45,8 +55,8 @@ export async function collectWatchlist(env: Env, now = new Date(), fetcher: type
   return next;
 }
 
-export async function collectDiary(env: Env, now = new Date(), fetcher: typeof fetch = fetch): Promise<DiarySnapshot> {
-  const response = await fetcher(DIARY_RSS_URL, requestOptions('application/rss+xml, application/xml'));
+export async function collectDiary(env: Env, now = new Date(), fetcher: typeof fetch = fetch, retryDelayMs: number = BLOCKED_RETRY_DELAY_MS): Promise<DiarySnapshot> {
+  const response = await fetchWith403Retry(DIARY_RSS_URL, requestOptions('application/rss+xml, application/xml'), fetcher, retryDelayMs);
   if (!response.ok) throw new Error(`Letterboxd diary feed returned HTTP ${response.status}`);
   const contentType = response.headers.get('Content-Type') ?? '';
   if (!contentType.includes('xml') && !contentType.includes('rss')) throw new Error('Expected Letterboxd RSS');
@@ -118,9 +128,9 @@ export function parseYearlyDiaryDates(html: string, year: number): string[] {
   });
 }
 
-export async function collectYearlyDiary(env: Env, now = new Date(), fetcher: typeof fetch = fetch): Promise<YearActivityHistory> {
+export async function collectYearlyDiary(env: Env, now = new Date(), fetcher: typeof fetch = fetch, retryDelayMs: number = BLOCKED_RETRY_DELAY_MS): Promise<YearActivityHistory> {
   const year = now.getUTCFullYear();
-  const response = await fetcher(yearlyDiaryUrl(year), requestOptions('text/html'));
+  const response = await fetchWith403Retry(yearlyDiaryUrl(year), requestOptions('text/html'), fetcher, retryDelayMs);
   if (!response.ok) throw new Error(`Letterboxd yearly diary returned HTTP ${response.status}`);
   if (!response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Expected Letterboxd yearly diary HTML');
   const firstPage = await response.text();
@@ -129,7 +139,7 @@ export async function collectYearlyDiary(env: Env, now = new Date(), fetcher: ty
 
   for (let page = 2; dates.length < count; page += 1) {
     if (page > 100) throw new Error('Letterboxd yearly diary has too many pages');
-    const pageResponse = await fetcher(yearlyDiaryUrl(year, page), requestOptions('text/html'));
+    const pageResponse = await fetchWith403Retry(yearlyDiaryUrl(year, page), requestOptions('text/html'), fetcher, retryDelayMs);
     if (!pageResponse.ok) throw new Error(`Letterboxd yearly diary page ${page} returned HTTP ${pageResponse.status}`);
     if (!pageResponse.headers.get('Content-Type')?.includes('text/html')) throw new Error('Expected Letterboxd yearly diary HTML');
     const pageDates = parseYearlyDiaryDates(await pageResponse.text(), year);

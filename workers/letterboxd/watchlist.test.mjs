@@ -86,9 +86,34 @@ test('seeded history has 89 estimates and one observed day, and real observation
 test('blocked, malformed and timed-out fetches leave history untouched', async () => {
   const env = storage(observation('2026-10-13'));
   for (const response of [new Response(null, { status: 302, headers: { Location: '/login/' } }), new Response('blocked', { status: 403 }), new Response('Challenge', { headers: { 'Content-Type': 'text/html' } }), new Response(html(97), { headers: { 'Content-Type': 'application/json' } })]) {
-    await assert.rejects(collectWatchlist(env, new Date(), async () => response));
+    await assert.rejects(collectWatchlist(env, new Date(), async () => response, 1));
   }
   await assert.rejects(collectWatchlist(env, new Date(), async () => { throw new Error('timeout'); }));
+  assert.equal(env.writes.length, 0);
+});
+
+test('a transient 403 is retried once and the collector recovers', async () => {
+  const env = storage(observation('2026-10-13', 96));
+  let calls = 0;
+  const result = await collectWatchlist(env, new Date('2026-10-14T06:00:00Z'), async () => {
+    calls += 1;
+    return calls === 1
+      ? new Response('blocked', { status: 403 })
+      : new Response(html(97), { headers: { 'Content-Type': 'text/html;charset=utf-8' } });
+  }, 1);
+  assert.equal(calls, 2);
+  assert.equal(env.writes.length, 1);
+  assert.equal(result.history.at(-1).count, 97);
+});
+
+test('a persistent 403 still fails after exactly one retry', async () => {
+  const env = storage(observation('2026-10-13', 96));
+  let calls = 0;
+  await assert.rejects(collectWatchlist(env, new Date(), async () => {
+    calls += 1;
+    return new Response('blocked', { status: 403 });
+  }, 1));
+  assert.equal(calls, 2);
   assert.equal(env.writes.length, 0);
 });
 
