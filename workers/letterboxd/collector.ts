@@ -34,13 +34,15 @@ const requestOptions = (accept: string): RequestInit => ({
 });
 
 export const BLOCKED_RETRY_DELAY_MS = 3_000;
+const RETRY_ATTEMPTS = 3;
 
-/** Letterboxd's bot protection serves occasional one-off 403s; retry once after a short delay. */
+/** Letterboxd's bot protection serves occasional 403 challenge windows; retry with increasing backoff. */
 export async function fetchWith403Retry(url: string, init: RequestInit, fetcher: typeof fetch, retryDelayMs: number = BLOCKED_RETRY_DELAY_MS): Promise<Response> {
-  const response = await fetcher(url, init);
-  if (response.status !== 403) return response;
-  await new Promise(resolve => setTimeout(resolve, retryDelayMs));
-  return fetcher(url, init);
+  for (let attempt = 1; ; attempt += 1) {
+    const response = await fetcher(url, init);
+    if (response.status !== 403 || attempt >= RETRY_ATTEMPTS) return response;
+    await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt === 1 ? 1 : 5)));
+  }
 }
 
 export async function collectWatchlist(env: Env, now = new Date(), fetcher: typeof fetch = fetch, retryDelayMs: number = BLOCKED_RETRY_DELAY_MS) {
@@ -128,6 +130,9 @@ export function parseYearlyDiaryDates(html: string, year: number): string[] {
   });
 }
 
+/** Letterboxd's challenge windows are often triggered by request bursts; pace the diary pagination. */
+const PAGE_DELAY_MS = 500;
+
 export async function collectYearlyDiary(env: Env, now = new Date(), fetcher: typeof fetch = fetch, retryDelayMs: number = BLOCKED_RETRY_DELAY_MS): Promise<YearActivityHistory> {
   const year = now.getUTCFullYear();
   const response = await fetchWith403Retry(yearlyDiaryUrl(year), requestOptions('text/html'), fetcher, retryDelayMs);
@@ -139,6 +144,7 @@ export async function collectYearlyDiary(env: Env, now = new Date(), fetcher: ty
 
   for (let page = 2; dates.length < count; page += 1) {
     if (page > 100) throw new Error('Letterboxd yearly diary has too many pages');
+    await new Promise(resolve => setTimeout(resolve, PAGE_DELAY_MS));
     const pageResponse = await fetchWith403Retry(yearlyDiaryUrl(year, page), requestOptions('text/html'), fetcher, retryDelayMs);
     if (!pageResponse.ok) throw new Error(`Letterboxd yearly diary page ${page} returned HTTP ${pageResponse.status}`);
     if (!pageResponse.headers.get('Content-Type')?.includes('text/html')) throw new Error('Expected Letterboxd yearly diary HTML');

@@ -1,7 +1,11 @@
 # Letterboxd card
 
 A separate Cloudflare Worker collects the public watchlist total, the four latest
-diary entries, and the current UTC year's diary total every day at **06:00 UTC**.
+diary entries, and the current UTC year's diary total every day at **06:00 and
+18:00 UTC**. Letterboxd's bot protection occasionally 403-challenges individual
+URLs for hours (this once stalled the yearly chart for a day), so each fetch
+retries up to three times with increasing backoff, the year-diary pagination is
+paced, and the second daily run gives a bad morning window a second chance.
 The Astro homepage embeds its `/watchlist.svg` and `/watched-this-year.svg` charts
 and fetches `/diary.json` to refresh the checked-in diary snapshot. No React, chart
 package, or daily Pages build is needed.
@@ -49,10 +53,11 @@ production and preview builds. Pushing `main` deploys the production site.
   over 48 hours old says “Last successful update.” The annual graph displays an
   awaiting-data state until its first successful collection.
 - Keep this on **Workers Free**: two fixed collection requests plus the current
-  year's paginated diary requests, and at most three KV writes per day,
-  plus chart traffic. Free quotas are shared with your other Workers: 100,000 Worker
-  requests/day; KV 100,000 reads/day, 1,000 writes/day, 1 GB storage. Quota exhaustion
-  can make the widget unavailable. Do not enable a paid plan for this feature.
+  year's paginated diary requests per run, at most three KV writes per run and
+  six per day, plus chart traffic. Free quotas are shared with your other Workers:
+  100,000 Worker requests/day; KV 100,000 reads/day, 1,000 writes/day, 1 GB storage.
+  Quota exhaustion can make the widget unavailable. Do not enable a paid plan for
+  this feature.
 
 Sources: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/),
 [KV pricing](https://developers.cloudflare.com/kv/platform/pricing/),

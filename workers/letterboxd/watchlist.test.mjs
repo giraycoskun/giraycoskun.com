@@ -92,7 +92,7 @@ test('blocked, malformed and timed-out fetches leave history untouched', async (
   assert.equal(env.writes.length, 0);
 });
 
-test('a transient 403 is retried once and the collector recovers', async () => {
+test('a transient 403 is retried with backoff and the collector recovers', async () => {
   const env = storage(observation('2026-10-13', 96));
   let calls = 0;
   const result = await collectWatchlist(env, new Date('2026-10-14T06:00:00Z'), async () => {
@@ -106,14 +106,14 @@ test('a transient 403 is retried once and the collector recovers', async () => {
   assert.equal(result.history.at(-1).count, 97);
 });
 
-test('a persistent 403 still fails after exactly one retry', async () => {
+test('a persistent 403 still fails after three attempts', async () => {
   const env = storage(observation('2026-10-13', 96));
   let calls = 0;
   await assert.rejects(collectWatchlist(env, new Date(), async () => {
     calls += 1;
     return new Response('blocked', { status: 403 });
   }, 1));
-  assert.equal(calls, 2);
+  assert.equal(calls, 3);
   assert.equal(env.writes.length, 0);
 });
 
