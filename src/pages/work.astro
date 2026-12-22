@@ -1,17 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Image } from 'astro:assets';
 
 interface Project {
   id: number;
   title: string;
-  projectUrl: string;
   description: string[];
   technologies: string[];
   githubUrl?: string;
   liveUrl?: string;
   blogSlug?: string;
-  docUrl?: string;
 }
 
 interface Publication {
@@ -170,73 +167,151 @@ const publications: Publication[] = [
 const projects: Project[] = [
   {
     id: 1,
-    title: 'Home Server Dashboard',
-    projectUrl: 'https://server.giraycoskun.dev',
+    title: 'Hubblarr',
     description: [
-      'Full-stack web application for monitoring home server',
-      'Real-time metrics and system health monitoring',
-      'Built with modern technologies and best practices',
+      'iOS and web media library for managing a self-hosted media stack.',
+      'Installable PWA and native SwiftUI client for iPhone.',
     ],
-    technologies: ['React', 'Express.js', 'TypeScript', 'Nginx'],
-    githubUrl: 'https://github.com/giraycoskun/server.giraycoskun.dev',
-    liveUrl: 'https://server.giraycoskun.dev',
-    blogSlug: 'develop-server-landing-page',
+    technologies: ['Swift', 'SwiftUI', 'TypeScript', 'React', 'Fastify'],
+    githubUrl: 'https://github.com/giraycoskun/hubblarr',
   },
   {
     id: 2,
-    title: 'Personal Website',
-    projectUrl: 'https://giraycoskun.com',
+    title: 'Server Dashboard',
     description: [
-      'React and TypeScript-based personal website showcasing my projects and blog.',
-      'Hosted on Cloudflare Pages.',
+      'Live map of my home lab and the services running on it.',
+      'Topology view with a runtime admin board for machines, networks, and links.',
     ],
-    technologies: ['React', 'Vite', 'TypeScript', 'Tailwind CSS', 'Cloudflare Pages'],
+    technologies: ['TypeScript', 'React', 'Express.js', 'Tailwind CSS', 'Docker'],
+    githubUrl: 'https://github.com/giraycoskun/server.giraycoskun.dev',
+    liveUrl: 'https://vps.giraycoskun.dev',
+    blogSlug: 'home-server',
+  },
+  {
+    id: 3,
+    title: 'Cicerone',
+    description: [
+      'Local AI audio guides.',
+      'Turns text, files, or questions into narrated audio with local models.',
+    ],
+    technologies: ['Go', 'React', 'Ollama', 'Kokoro MLX'],
+  },
+  {
+    id: 4,
+    title: 'Tally',
+    description: [
+      'Offline habit tracker for iOS and web.',
+      'Local-first React PWA and native SwiftUI app backed by a self-hosted sync server.',
+    ],
+    technologies: ['Swift', 'SwiftUI', 'React', 'TypeScript', 'Python'],
+    githubUrl: 'https://github.com/giraycoskun/Tally',
+  },
+  {
+    id: 5,
+    title: 'Swipeboxd',
+    description: [
+      'Pick something to watch from your Letterboxd watchlist.',
+      'Group swipe sessions with a personal-instance data source picker.',
+    ],
+    technologies: ['Next.js', 'TypeScript', 'SQLite', 'Docker'],
+    githubUrl: 'https://github.com/giraycoskun/swipeboxd',
+    liveUrl: 'https://swipeboxd.vps.giraycoskun.dev/',
+  },
+  {
+    id: 6,
+    title: 'Chronicle',
+    description: [
+      'Books, films, and TV in one private journal.',
+      'Unifies Hardcover, Letterboxd, and Trakt activity into timelines, stats, and rankings.',
+    ],
+    technologies: ['Go', 'TypeScript', 'PostgreSQL', 'Docker'],
+    githubUrl: 'https://github.com/giraycoskun/chronicle',
+    liveUrl: 'https://chronicle.vps.giraycoskun.dev/',
+  },
+  {
+    id: 7,
+    title: 'AstroMap',
+    description: [
+      'Birth charts with AI interpretations.',
+      'Natal chart calculator, compatibility tools, and AI-powered readings.',
+    ],
+    technologies: ['Nuxt', 'Vue', 'TypeScript', 'AI'],
+    githubUrl: 'https://github.com/giraycoskun/AstroMap',
+    liveUrl: 'https://astro.giraycoskun.dev/',
+  },
+  {
+    id: 8,
+    title: 'kanser.online',
+    description: [
+      'Cancer information site in Turkish.',
+      'Patient-education site built with Astro and edited through Sveltia CMS.',
+    ],
+    technologies: ['Astro', 'TypeScript', 'Cloudflare Pages', 'Sveltia CMS'],
+    githubUrl: 'https://github.com/giraycoskun/kanser.online',
+    liveUrl: 'https://www.kanser.online/',
+  },
+  {
+    id: 9,
+    title: 'giraycoskun.com',
+    description: [
+      'Portfolio, engineering notes, and travel photos.',
+      'Built with Astro and Sveltia CMS, hosted on Cloudflare Pages.',
+    ],
+    technologies: ['Astro', 'TypeScript', 'Tailwind CSS', 'Sveltia CMS', 'Cloudflare Pages'],
     githubUrl: 'https://github.com/giraycoskun/giraycoskun.com',
     liveUrl: 'https://giraycoskun.com',
   },
   {
-    id: 3,
-    title: 'Encryption in Assembly',
-    projectUrl: 'https://github.com/giraycoskun/encryption-in-assembly',
+    id: 10,
+    title: 'F1 Board',
     description: [
-      'CS 401 - Computer Architecture Course Project',
-      'Implemented a custom AES-like encryption algorithms in x86-64 assembly language.',
+      'Formula 1 standings, race calendar, and predictions.',
+      'Includes a prediction game, FastF1-powered data, and ML race-result models.',
     ],
-    technologies: ['x86-64 Assembly', 'AES'],
-    githubUrl: 'https://github.com/giraycoskun/encryption-in-assembly',
-  },
-  {
-    id: 4,
-    title: 'F1-Board',
-    projectUrl: 'https://github.com/giraycoskun/f1-board',
-    description: [
-      'Formula 1 dashboard with season stats, standings, race calendar, and prediction game.',
-      'Combines Nuxt frontend with FastAPI backend services and FastF1-powered data.',
-      'Includes ML-based race predictions and Dockerized local development setup.',
-    ],
-    technologies: [
-      'Nuxt 3',
-      'Vue 3',
-      'FastAPI',
-      'Python',
-      'PostgreSQL',
-      'Docker',
-    ],
+    technologies: ['Nuxt 3', 'Vue 3', 'FastAPI', 'Python', 'Docker'],
     githubUrl: 'https://github.com/giraycoskun/f1-board',
-    liveUrl: 'f1board.giraycoskun.dev',
+    liveUrl: 'https://giraycoskun.github.io/f1-board/',
     blogSlug: 'f1-board',
   },
   {
-    id: 5,
-    title: 'Webhook Server',
-    projectUrl: 'https://github.com/giraycoskun/webhook-server',
+    id: 11,
+    title: 'FanZone26',
     description: [
-      'Lightweight webhook listener for triggering project-specific shell scripts.',
-      'Supports GitHub webhook signature verification and password-protected manual triggers.',
-      'Designed for Linux/systemd deployment with structured logging and health checks.',
+      'Private World Cup prediction games.',
+      'Self-hosted dashboard for friends and family with private groups.',
+    ],
+    technologies: ['React', 'TypeScript', 'Go', 'PostgreSQL', 'Docker'],
+    githubUrl: 'https://github.com/giraycoskun/fanzone26',
+  },
+  {
+    id: 12,
+    title: 'Webhook Server',
+    description: [
+      'Run deployment scripts from GitHub webhooks.',
+      'Verifies GitHub signatures and supports password-protected manual triggers.',
     ],
     technologies: ['Flask', 'Python', 'Gunicorn', 'Systemd', 'Shell'],
     githubUrl: 'https://github.com/giraycoskun/webhook-server',
+  },
+  {
+    id: 13,
+    title: 'Automated Reasoning',
+    description: [
+      'Solve constraint problems in parallel.',
+      'Distributed API gateway and solver workers with a RabbitMQ task queue.',
+    ],
+    technologies: ['Python', 'FastAPI', 'RabbitMQ', 'Redis', 'Docker'],
+    githubUrl: 'https://github.com/giraycoskun/automated-reasoning',
+  },
+  {
+    id: 14,
+    title: 'Heybe',
+    description: [
+      'File and media automation from the command line.',
+      'Extensible Python CLI for developer utilities, scripts, and scheduled jobs.',
+    ],
+    technologies: ['Python', 'CLI', 'PyPI'],
+    githubUrl: 'https://github.com/giraycoskun/Heybe',
   },
 ];
 
@@ -358,11 +433,11 @@ const skillCategories: SkillCategory[] = [
         {/* Social Links */}
         <div class="flex justify-center gap-6 mt-6 flex-wrap">
           <a
-            href="/cv.pdf"
+            href="https://cv.giraycoskun.dev/cv.pdf"
             target="_blank"
             rel="noopener noreferrer"
             class="flex items-center text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-            aria-label="Resume"
+            aria-label="CV"
           >
             <svg
               class="w-6 h-6 mr-2"
@@ -377,7 +452,30 @@ const skillCategories: SkillCategory[] = [
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
               ></path>
             </svg>
-            Resume
+            CV
+          </a>
+
+          <a
+            href="https://vps.giraycoskun.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+            aria-label="Home Lab"
+          >
+            <svg
+              class="w-6 h-6 mr-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width={2}
+                d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3V6.75a3 3 0 013-3h13.5a3 3 0 013 3v4.5a3 3 0 01-3 3m-13.5 0a3 3 0 00-3 3v3.75a3 3 0 003 3h13.5a3 3 0 003-3v-3.75a3 3 0 00-3-3M6.75 7.5h.008v.008H6.75V7.5zm0 9h.008v.008H6.75V16.5z"
+              ></path>
+            </svg>
+            Home Lab
           </a>
 
           <a
@@ -424,7 +522,7 @@ const skillCategories: SkillCategory[] = [
           </a>
 
           <a
-            href="mailto:giraycoskun.dev@gmail.com"
+            href="mailto:giraycoskun1999@gmail.com"
             class="flex items-center text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             aria-label="Email"
           >
