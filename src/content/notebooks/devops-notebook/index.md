@@ -3,7 +3,7 @@ title: DevOps Notebook
 description: A practical guide to building repeatable releases, operating a service in production, and recovering when something goes wrong.
 createdAt: 2026-11-25
 cover:
-  image: ../../../assets/devops-release-pipeline.webp
+  image: /images/notebooks/devops-release-pipeline.webp
   alt: "Release pipeline diagram showing validation, build, deployment, and observation"
 ---
 

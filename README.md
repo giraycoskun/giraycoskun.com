@@ -50,15 +50,17 @@ pnpm preview
 
 ```text
 /
-├── public/                  # Static assets
+├── public/                  # Static assets (admin/ CMS, images/, fonts)
 ├── src/
 │   ├── components/          # Reusable Astro UI components
 │   ├── content/blog/        # Blog markdown content collection
+│   ├── content/notebooks/   # Notebook overviews and pages
 │   ├── data/                # Typed static data modules
 │   ├── layouts/             # Shared layout (Layout.astro)
 │   ├── pages/               # Route files
 │   ├── styles/              # Global styles (Tailwind entry)
 │   └── utils/               # Utilities (e.g., blog helpers)
+├── workers/                 # Cloudflare Workers (Letterboxd, Hardcover, CMS auth)
 ├── astro.config.mjs         # Astro + integrations config
 └── package.json
 ```
@@ -76,11 +78,32 @@ pnpm preview
 ## Content and Data Model
 
 - Blog posts live in `src/content/blog/*.md`.
-- Static structured content lives in `src/data/`:
+- Gallery photos live in `src/data/gallery.json` (typed helpers in `src/data/gallery.ts`).
+- Notebooks live in `src/content/notebooks/` with an overview (`index.md` or `<name>.md`) and optional sibling pages.
+- Site-managed media is stored under `public/images/{blog,gallery,notebooks}`.
+- Other structured content lives in `src/data/`:
   - `types.ts`: shared TypeScript types
-  - `gallery.ts`: gallery image metadata
   - `hikes.ts`: hike records and related links
 - Data is imported directly into Astro pages/components at build time (no client-side data fetching).
+
+## Content Management (Sveltia CMS)
+
+The admin interface is available at `/admin/` and is backed by GitHub commits. It
+manages blog posts, gallery photos, and notebooks defined in `public/admin/config.yml`.
+
+- **Admin page**: `public/admin/index.html` (Sveltia CMS is loaded from unpkg).
+- **GitHub sign-in**: handled by the Cloudflare Worker in `workers/cms-auth/`, a copy
+  of Sveltia CMS Authenticator. Deploy it once and connect a GitHub App by following
+  [`workers/cms-auth/README.md`](workers/cms-auth/README.md) before signing in on
+  production.
+- **Uploads**: committed to `public/images/blog`, `public/images/gallery`, or
+  `public/images/notebooks` and referenced from front matter or `gallery.json`.
+- **Local preview**: run `pnpm dev` and open
+  `http://localhost:4321/admin/index.html` in Chrome (the dev server does not serve
+  folder index files at `/admin/`). Click **Work with Local Repository** and pick the
+  project root to edit files without signing in. Use `pnpm cms:auth:dev` to test the
+  auth Worker.
+- **Commands**: `pnpm cms:auth:deploy`, `pnpm cms:auth:dev`, `pnpm cms:auth:check`.
 
 ## Conventions
 

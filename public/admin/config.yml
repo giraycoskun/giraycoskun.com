@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
+backend:
+  name: github
+  repo: giraycoskun/giraycoskun.com
+  branch: main
+  # Cloudflare Worker deployed from workers/cms-auth. See its README for the GitHub App setup.
+  base_url: https://giraycoskun-cms-auth.giraycoskun-dev.workers.dev
+
+app_title: giraycoskun.com
+site_url: https://giraycoskun.com
+
+# Uploaded media is committed to the repo and served from public/ at build time.
+media_folder: public/images/uploads
+public_folder: /images/uploads
+media_libraries:
+  all:
+    transformations:
+      raster_image:
+        format: webp
+        quality: 85
+        width: 2048
+        height: 2048
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    folder: src/content/blog
+    preview_path: /blog/{{slug}}
+    media_folder: /public/images/blog
+    public_folder: /images/blog
+    sortable_fields: [createdAt, updatedAt, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: description
+        label: Description
+        widget: text
+        hint: Short summary shown on blog cards, search results, and social previews.
+      - name: createdAt
+        label: Created at
+        widget: datetime
+        type: date
+        default: '{{now}}'
+      - name: updatedAt
+        label: Updated at
+        widget: datetime
+        type: date
+        required: false
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        default: []
+        hint: Lowercase keywords such as `hike`, `developer`, or `devops`.
+      - name: coverImage
+        label: Cover image
+        widget: image
+        required: false
+        hint: Upload an image or paste an existing absolute URL.
+      - name: imageCredit
+        label: Image credit
+        widget: object
+        required: false
+        fields:
+          - { name: name, label: Name, widget: string, required: false }
+          - { name: url, label: URL, widget: string, type: url, required: false }
+      - name: author
+        label: Author
+        widget: object
+        default:
+          name: Giray Coskun
+          avatar: https://avatars.githubusercontent.com/u/37620872?s=400&u=3b9d821e80e76abc209441bc88b128956e77cbd2&v=4
+        fields:
+          - { name: name, label: Name, widget: string, required: false }
+          - { name: avatar, label: Avatar URL, widget: string, type: url, required: false }
+      - { name: draft, label: Draft, widget: boolean, required: false, default: false }
+      - name: body
+        label: Body
+        widget: markdown
+        modes: [raw, rich_text]
+        hint: Opens in raw Markdown mode so HTML blocks, code block titles, and custom syntax stay intact.
+
+  - name: gallery
+    label: Gallery
+    label_singular: Photo
+    file: src/data/gallery.json
+    identifier_field: alt
+    summary: '{{alt}}'
+    media_folder: /public/images/gallery
+    public_folder: /images/gallery
+    fields:
+      - name: image
+        label: Image
+        widget: image
+        hint: Upload a photo from your device or paste an image URL. New uploads are optimized in the browser before committing.
+      - name: alt
+        label: Alt text
+        widget: string
+        hint: Describe what is in the photo for screen readers and search engines.
+      - name: tags
+        label: Tags
+        widget: list
+        required: false
+        default: []
+        hint: Lowercase keywords such as `hike`, `city`, or `winter`.
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        required: false
+      - name: id
+        label: ID
+        widget: string
+        required: false
+        pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'Use lowercase letters, numbers, and hyphens only']
+        hint: Optional slug used to link a hike to this photo from `src/data/hikes.ts`. New photos can leave this blank.
+
+  - name: notebooks
+    label: Notebooks
+    label_singular: Notebook
+    folder: src/content/notebooks
+    description: Notebook overviews live at the top level or in `<name>/index.md`. Additional pages live inside the notebook's folder.
+    nested:
+      depth: 4
+      summary: '{{title}}'
+      subfolders: false
+    meta:
+      path:
+        index_file: index
+    media_folder: /public/images/notebooks
+    public_folder: /images/notebooks
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: description
+        label: Description
+        widget: text
+      - name: createdAt
+        label: Created at
+        widget: datetime
+        type: date
+        default: '{{now}}'
+      - name: lastUpdated
+        label: Last updated
+        widget: datetime
+        type: date
+        required: false
+      - name: order
+        label: Order
+        widget: number
+        value_type: int
+        min: 0
+        required: false
+        hint: Optional ordering override. Lower numbers appear first.
+      - name: cover
+        label: Cover
+        widget: object
+        required: false
+        fields:
+          - { name: image, label: Image, widget: image }
+          - { name: alt, label: Alt text, widget: string }
+      - name: body
+        label: Body
+        widget: markdown
+        modes: [raw, rich_text]
+        hint: Opens in raw Markdown mode so HTML blocks, code block titles, and custom syntax stay intact.

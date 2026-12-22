@@ -1,0 +1,17 @@
+{
+	"$schema": "../../node_modules/wrangler/config-schema.json",
+	"name": "giraycoskun-cms-auth",
+	"main": "src/index.js",
+	"compatibility_date": "2026-10-14",
+	"workers_dev": true,
+	"preview_urls": false,
+	"vars": {
+		"ALLOWED_DOMAINS": "giraycoskun.com,www.giraycoskun.com,giraycoskun-com.pages.dev,*.giraycoskun-com.pages.dev,localhost,cms.netlify.com"
+	},
+	"observability": {
+		"logs": {
+			"enabled": true,
+			"invocation_logs": true
+		}
+	}
+}

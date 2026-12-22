@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
-import { galleryData, getUnsplashUrl } from '../data/gallery';
+import { galleryData, getGalleryImageUrl } from '../data/gallery';
 
 const letterboxdWorkerUrl = import.meta.env.PUBLIC_LETTERBOXD_WORKER_URL?.trim() ?? '';
 const hardcoverWorkerUrl = import.meta.env.PUBLIC_HARDCOVER_WORKER_URL?.trim() ?? '';
@@ -24,8 +24,8 @@ const images = [...galleryData].sort((a, b) => {
 		<div class="w-full">
 			<div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
 				{images.map((img, i) => {
-					const thumbnailUrl = getUnsplashUrl(img.unsplashId, 'thumbnail');
-					const fullUrl = getUnsplashUrl(img.unsplashId, 'large');
+					const thumbnailUrl = getGalleryImageUrl(img, 'thumbnail');
+					const fullUrl = getGalleryImageUrl(img, 'large');
 					
 					return (
 						<figure

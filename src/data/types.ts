@@ -30,8 +30,8 @@ export type Hike = {
 };
 
 export type GalleryImage = {
-  id: string;
-  unsplashId: string;
+  id?: string;
+  image: string;
   alt: string;
   tags: string[];
   date?: string;

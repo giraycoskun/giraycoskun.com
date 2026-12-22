@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local Worker development with `pnpm cms:auth:dev`.
+GITHUB_CLIENT_ID=your_github_app_client_id
+GITHUB_CLIENT_SECRET=your_github_app_client_secret
+ALLOWED_DOMAINS=giraycoskun.com,www.giraycoskun.com,giraycoskun-com.pages.dev,*.giraycoskun-com.pages.dev,localhost,cms.netlify.com

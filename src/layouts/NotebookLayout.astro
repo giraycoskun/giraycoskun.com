@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import type { MarkdownHeading } from 'astro';
 import CopyButton from '../components/CopyButton.astro';
 import Layout from './Layout.astro';
@@ -27,9 +27,7 @@ const formattedDate = new Intl.DateTimeFormat('en-GB', {
 }).format(date);
 const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const isUpdated = Boolean((page ?? notebook).data.lastUpdated);
-const cover = !page && notebook.data.cover
-  ? await getImage({ src: notebook.data.cover.image, width: 1200, format: 'webp' })
-  : undefined;
+const cover = !page && notebook.data.cover ? notebook.data.cover : undefined;
 
 const currentPageIndex = page
   ? pages.findIndex((entry) => entry.id === page.id)
@@ -38,7 +36,7 @@ const previousPage = currentPageIndex > 0 ? pages[currentPageIndex - 1] : undefi
 const nextPage = currentPageIndex >= 0 ? pages[currentPageIndex + 1] : undefined;
 ---
 
-<Layout title={title} description={description} image={cover?.src} type="article">
+<Layout title={title} description={description} image={cover?.image} type="article">
   <div class="bg-paper text-gray-900 dark:bg-gray-900 dark:text-gray-100">
     <div class="mx-auto grid max-w-6xl gap-x-12 px-6 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_17rem] lg:grid-rows-[auto_1fr]">
       <header class="mb-8 lg:col-start-1 lg:row-start-1">
@@ -74,11 +72,12 @@ const nextPage = currentPageIndex >= 0 ? pages[currentPageIndex + 1] : undefined
           )}
         </p>
 
-        {cover && notebook.data.cover && (
+        {cover && (
           <Image
-            src={notebook.data.cover.image}
-            alt={notebook.data.cover.alt}
+            src={cover.image}
+            alt={cover.alt}
             width={1200}
+            height={630}
             class="mt-8 h-auto w-full rounded-lg border border-gray-200 object-contain bg-paper-muted dark:border-gray-700 dark:bg-gray-800"
           />
         )}

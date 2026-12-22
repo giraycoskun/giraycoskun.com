@@ -3,7 +3,7 @@ title: Arts Notebook
 description: A close-looking guide to composition, color, and brushwork through paintings by Seurat, Van Gogh, and Monet.
 createdAt: 2026-11-25
 cover:
-  image: ../../../assets/arts/seurat-la-grande-jatte.webp
+  image: /images/notebooks/seurat-la-grande-jatte.webp
   alt: "Figures with parasols stand and sit beside the Seine in Seurat’s A Sunday on La Grande Jatte"
 ---
 

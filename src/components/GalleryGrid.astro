@@ -1,6 +1,6 @@
 ---
 import type { GalleryImage } from '../data/types';
-import { galleryData, galleryRandom, gallerySlice, getUnsplashUrl } from '../data/gallery';
+import { galleryData, galleryRandom, gallerySlice, getGalleryImageUrl } from '../data/gallery';
 import { Image } from 'astro:assets';
 
 interface Props {
@@ -45,14 +45,14 @@ if (typeof limit === "number" || typeof tag === "string") {
 			<button
 				type="button"
 				data-index={index}
-				data-lightbox-src={getUnsplashUrl(img.unsplashId, 'large')}
+				data-lightbox-src={getGalleryImageUrl(img, 'large')}
 				data-lightbox-alt={img.alt}
 				data-lightbox-date={img.date ?? ''}
 				data-lightbox-tags={JSON.stringify(img.tags)}
 				class="group relative aspect-4/3 cursor-pointer overflow-hidden rounded-2xl bg-gray-200 shadow-lg ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl dark:bg-gray-800 dark:ring-white/10"
 			>
 				<Image
-					src={getUnsplashUrl(img.unsplashId, 'thumbnail')}
+					src={getGalleryImageUrl(img, 'thumbnail')}
 					alt={img.alt}
 					width={400}
 					height={300}
