@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 interface Project {
   id: number;
   title: string;
+  icon?: string;
   description: string[];
   technologies: string[];
   githubUrl?: string;
@@ -168,6 +169,7 @@ const projects: Project[] = [
   {
     id: 1,
     title: 'Hubblarr',
+    icon: '/images/projects/hubblarr.webp',
     description: [
       'iOS and web media library for managing a self-hosted media stack.',
       'Installable PWA and native SwiftUI client for iPhone.',
@@ -178,6 +180,7 @@ const projects: Project[] = [
   {
     id: 2,
     title: 'Server Dashboard',
+    icon: '/images/projects/server-dashboard.svg',
     description: [
       'Live map of my home lab and the services running on it.',
       'Topology view with a runtime admin board for machines, networks, and links.',
@@ -190,6 +193,7 @@ const projects: Project[] = [
   {
     id: 3,
     title: 'Cicerone',
+    icon: '/images/projects/cicerone.svg',
     description: [
       'Local AI audio guides.',
       'Turns text, files, or questions into narrated audio with local models.',
@@ -199,6 +203,7 @@ const projects: Project[] = [
   {
     id: 4,
     title: 'Tally',
+    icon: '/images/projects/tally.webp',
     description: [
       'Offline habit tracker for iOS and web.',
       'Local-first React PWA and native SwiftUI app backed by a self-hosted sync server.',
@@ -209,6 +214,7 @@ const projects: Project[] = [
   {
     id: 5,
     title: 'Swipeboxd',
+    icon: '/images/projects/swipeboxd.svg',
     description: [
       'Pick something to watch from your Letterboxd watchlist.',
       'Group swipe sessions with a personal-instance data source picker.',
@@ -231,6 +237,7 @@ const projects: Project[] = [
   {
     id: 7,
     title: 'AstroMap',
+    icon: '/images/projects/astromap.png',
     description: [
       'Birth charts with AI interpretations.',
       'Natal chart calculator, compatibility tools, and AI-powered readings.',
@@ -242,6 +249,7 @@ const projects: Project[] = [
   {
     id: 8,
     title: 'kanser.online',
+    icon: '/images/projects/kanser-online.webp',
     description: [
       'Cancer information site in Turkish.',
       'Patient-education site built with Astro and edited through Sveltia CMS.',
@@ -253,6 +261,7 @@ const projects: Project[] = [
   {
     id: 9,
     title: 'giraycoskun.com',
+    icon: '/images/projects/giraycoskun-com.svg',
     description: [
       'Portfolio, engineering notes, and travel photos.',
       'Built with Astro and Sveltia CMS, hosted on Cloudflare Pages.',
@@ -264,6 +273,7 @@ const projects: Project[] = [
   {
     id: 10,
     title: 'F1 Board',
+    icon: '/images/projects/f1-board.png',
     description: [
       'Formula 1 standings, race calendar, and predictions.',
       'Includes a prediction game, FastF1-powered data, and ML race-result models.',
@@ -276,6 +286,7 @@ const projects: Project[] = [
   {
     id: 11,
     title: 'FanZone26',
+    icon: '/images/projects/fanzone26.svg',
     description: [
       'Private World Cup prediction games.',
       'Self-hosted dashboard for friends and family with private groups.',
@@ -296,6 +307,7 @@ const projects: Project[] = [
   {
     id: 13,
     title: 'Automated Reasoning',
+    icon: '/images/projects/automated-reasoning.svg',
     description: [
       'Solve constraint problems in parallel.',
       'Distributed API gateway and solver workers with a RabbitMQ task queue.',
@@ -306,6 +318,7 @@ const projects: Project[] = [
   {
     id: 14,
     title: 'Heybe',
+    icon: '/images/projects/heybe.webp',
     description: [
       'File and media automation from the command line.',
       'Extensible Python CLI for developer utilities, scripts, and scheduled jobs.',
@@ -314,6 +327,8 @@ const projects: Project[] = [
     githubUrl: 'https://github.com/giraycoskun/Heybe',
   },
 ];
+
+const genericProjectIcon = '/images/projects/generic.svg';
 
 const skillCategories: SkillCategory[] = [
   {
@@ -915,9 +930,22 @@ const skillCategories: SkillCategory[] = [
           {
             projects.map((project) => (
               <article class="bg-paper dark:bg-gray-800 rounded-lg shadow-md p-6 hover:shadow-xl transition-all duration-300">
-                <h4 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
-                  {project.title}
-                </h4>
+                <div class="flex items-center gap-3 mb-3">
+                  <span class="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-black/5 shadow-sm dark:ring-white/10">
+                    <img
+                      src={project.icon ?? genericProjectIcon}
+                      alt=""
+                      width="44"
+                      height="44"
+                      class="h-full w-full object-contain"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <h4 class="text-xl font-bold text-gray-900 dark:text-white">
+                    {project.title}
+                  </h4>
+                </div>
                 <ul class="space-y-2 mb-4 text-gray-600 dark:text-gray-300">
                   {project.description.map((desc) => (
                     <li class="flex items-start">
