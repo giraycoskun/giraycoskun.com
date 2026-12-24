@@ -10,6 +10,10 @@
 			"0 18 * * *"
 		]
 	},
+	"vars": {
+		"CHRONICLE_ORIGIN": "https://chronicle.vps.giraycoskun.dev",
+		"CHRONICLE_USERNAME": "giraycoskun"
+	},
 	"kv_namespaces": [
 		{
 			"binding": "WATCHLIST",

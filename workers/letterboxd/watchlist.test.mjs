@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { parseDiaryFeed } from '../../src/utils/diary.ts';
 import { parseWatchlistCount, recordCount, renderWatchlistSvg } from '../../src/utils/watchlist.ts';
 import { recordYearActivity, renderYearActivitySvg, seedYearActivity } from '../../src/utils/yearActivity.ts';
-import worker from './index.ts';
-import { archiveCompletedDiaryYear, collectDiary, collectWatchlist, collectYearlyDiary, DIARY_KEY, HISTORY_KEY, parseYearlyDiaryCount, parseYearlyDiaryDates, YEAR_DIARY_KEY, yearDiaryArchiveKey } from './collector.ts';
+import worker, { chronicleWatchedGraphUrl } from './index.ts';
+import { collectDiary, collectWatchlist, DIARY_KEY, HISTORY_KEY, YEAR_DIARY_KEY, yearDiaryArchiveKey } from './collector.ts';
 import diarySnapshot from '../../src/data/diarySnapshot.json' with { type: 'json' };
 import snapshot from '../../src/data/watchlistSnapshot.json' with { type: 'json' };
 
@@ -29,10 +29,15 @@ function mapStorage(initial = {}) {
 
 const feedItem = (index, overrides = '') => `<item><link>https://letterboxd.com/giraycoskun/film/film-${index}/</link><letterboxd:watchedDate>2026-10-${17 - index}</letterboxd:watchedDate><letterboxd:filmTitle>Film ${index} &amp; Friends</letterboxd:filmTitle><letterboxd:filmYear>202${index}</letterboxd:filmYear><letterboxd:memberRating>${index + 1}.0</letterboxd:memberRating><description><![CDATA[<p><img src="https://a.ltrbxd.com/resized/film-poster/${index}.jpg?v=test"/></p>]]></description>${overrides}</item>`;
 const diaryFeed = (items = Array.from({ length: 4 }, (_, index) => feedItem(index)).join('')) => `<?xml version="1.0"?><rss><channel><link>https://letterboxd.com/giraycoskun/</link>${items}</channel></rss>`;
-const yearDiary = (count, year = 2026, dates = Array.from({ length: count }, (_, index) => `${year}-10-${String((index % 28) + 1).padStart(2, '0')}`)) => `<html><body class="screen-member-child-page diary films-diary wide" data-owner="giraycoskun"><p>Giray has logged ${count.toLocaleString('en-US')} ${count === 1 ? 'entry' : 'entries'} for films during ${year}.</p><table id="diary-table">${dates.map(date => {
-  const [, month, day] = date.split('-');
-  return `<tr class="diary-entry-row"><td class="td-day diary-day center"><a href="/giraycoskun/diary/${year}/${month}/${day}/">${Number(day)}</a></td></tr>`;
-}).join('')}</table></body></html>`;
+const CURRENT_YEAR = new Date().getUTCFullYear();
+const chronicleSvg = (year, count) => `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="380" viewBox="0 0 480 380" role="img" aria-labelledby="title description">
+  <title id="title">Watched in ${year}: ${count} films watched</title>
+  <desc id="description">${count === 0 ? `No films watched in ${year}.` : `${count} films watched in ${year}. Cumulative weekly observations through ${year}-12-31.`}</desc>
+  ${count > 0 ? '<path d="M0,0 L1,1" class="area"/><path d="M0,0 L1,1" fill="none" class="line"/>' : `<text x="240" y="200">No films watched in ${year}</text>`}
+  <text x="24" y="366" class="muted" font-size="14">${count === 0 ? `No films logged in ${year}` : `Updated: ${year}-12-31`}</text>
+</svg>`;
+const chronicleEnv = (initial = {}) => ({ ...mapStorage(initial), CHRONICLE_ORIGIN: 'https://chronicle.test', CHRONICLE_USERNAME: 'giraycoskun' });
+const chronicleResponse = (svg, init = {}) => new Response(svg, { ...init, headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', ...(init.headers ?? {}) } });
 
 test('extracts verified totals from the current page shape including zero and thousands', () => {
   assert.equal(parseWatchlistCount(html(97)), 97);
@@ -141,44 +146,6 @@ test('diary collector stores only a complete, verified feed', async () => {
   assert.equal(env.writes.length, 1);
 });
 
-test('yearly diary parser verifies the owner and variable year before accepting totals', () => {
-  assert.equal(parseYearlyDiaryCount(yearDiary(123), 2026), 123);
-  assert.equal(parseYearlyDiaryCount(yearDiary(1), 2026), 1);
-  const empty = `<body class="diary films-diary" data-owner="giraycoskun"><p>Giray hasn’t logged any entries for films during 2026.</p></body>`;
-  assert.equal(parseYearlyDiaryCount(empty, 2026), 0);
-  const singlePage = `<body class="diary films-diary" data-owner="giraycoskun"><table><tr class="diary-entry-row"><td><a href="/giraycoskun/diary/films/for/2026/10/01/">1</a></td></tr><tr class="diary-entry-row"><td>2</td></tr></table></body>`;
-  assert.equal(parseYearlyDiaryCount(singlePage, 2026), 2);
-  for (const page of ['<html>Challenge</html>', yearDiary(12).replace('giraycoskun', 'someone'), yearDiary(12, 2025)]) {
-    assert.throws(() => parseYearlyDiaryCount(page, 2026));
-  }
-});
-
-test('yearly diary parser extracts every watched date and rejects incomplete rows', () => {
-  assert.deepEqual(parseYearlyDiaryDates(yearDiary(2, 2026, ['2026-01-02', '2026-10-31']), 2026), ['2026-01-02', '2026-10-31']);
-  assert.throws(() => parseYearlyDiaryDates(yearDiary(1).replace(/href="[^"]+"/, 'href="/film/example/"'), 2026));
-});
-
-test('yearly diary collector backfills weekly history across every current-year page', async () => {
-  const env = storage(null, YEAR_DIARY_KEY);
-  const now = new Date('2026-11-04T06:00:00Z');
-  const pages = [
-    yearDiary(3, 2026, ['2026-01-02', '2026-03-04']),
-    yearDiary(3, 2026, ['2026-10-31']),
-  ];
-  const result = await collectYearlyDiary(env, now, async (url, options) => {
-    assert.equal(url, pages.length === 2
-      ? 'https://letterboxd.com/giraycoskun/diary/films/for/2026/'
-      : 'https://letterboxd.com/giraycoskun/diary/films/for/2026/page/2/');
-    assert.equal(options.redirect, 'manual');
-    return new Response(pages.shift(), { headers: { 'Content-Type': 'text/html;charset=utf-8' } });
-  });
-  assert.equal(result.year, 2026);
-  assert.equal(result.history.length, 45);
-  assert.deepEqual(result.history[0], { date: '2026-01-04', count: 1 });
-  assert.deepEqual(result.history.at(-1), { date: '2026-11-04', count: 3 });
-  assert.equal(env.writes.length, 1);
-});
-
 test('year activity history resets at New Year and renders an accessible cumulative SVG', () => {
   const first = recordYearActivity(null, 'giraycoskun', 12, new Date('2026-12-31T06:00:00Z'));
   const next = recordYearActivity(first, 'giraycoskun', 1, new Date('2027-01-01T06:00:00Z'));
@@ -268,45 +235,126 @@ test('public diary endpoint serves JSON with CORS and a checked-in fallback', as
   assert.equal(await (await worker.fetch(new Request('https://worker.test/diary.json', { method: 'HEAD' }), env)).text(), '');
 });
 
-test('public yearly diary endpoint serves an SVG fallback and HEAD', async () => {
-  const env = storage(null, YEAR_DIARY_KEY);
-  const response = await worker.fetch(new Request('https://worker.test/watched-this-year.svg'), env);
-  assert.equal(response.headers.get('Content-Type'), 'image/svg+xml; charset=utf-8');
-  assert.match(await response.text(), /Awaiting first observation/);
-  assert.equal(await (await worker.fetch(new Request('https://worker.test/watched-this-year.svg', { method: 'HEAD' }), env)).text(), '');
+test('chronicle graph URL targets the profile watched graph with an explicit year', () => {
+  assert.equal(
+    chronicleWatchedGraphUrl({}, 2025),
+    'https://chronicle.vps.giraycoskun.dev/public/v1/profiles/giraycoskun/graphs/watched.svg?year=2025',
+  );
+  assert.equal(
+    chronicleWatchedGraphUrl({ CHRONICLE_ORIGIN: 'https://chronicle.test/', CHRONICLE_USERNAME: 'giray+test' }, 2024),
+    'https://chronicle.test/public/v1/profiles/giray%2Btest/graphs/watched.svg?year=2024',
+  );
 });
 
-test('completed Letterboxd years are archived and served from a permanent gallery endpoint', async () => {
-  const completed = {
-    username: 'giraycoskun',
-    year: 2026,
-    updatedAt: '2026-12-31T06:00:00.000Z',
-    history: [{ date: '2026-12-31', count: 220 }],
+test('current-year graph is proxy-fetched from Chronicle and served as SVG with HEAD support', async () => {
+  const env = chronicleEnv();
+  let requestUrl;
+  let requestInit;
+  const fetcher = async (url, init) => {
+    requestUrl = url;
+    requestInit = init;
+    return chronicleResponse(chronicleSvg(CURRENT_YEAR, 235));
   };
-  const env = mapStorage({ [YEAR_DIARY_KEY]: completed });
-  assert.deepEqual(await archiveCompletedDiaryYear(env, new Date('2027-01-01T06:00:00Z')), completed);
-  assert.equal(env.writes[0][0], yearDiaryArchiveKey(2026));
-
-  const response = await worker.fetch(new Request('https://worker.test/watched-in/2026.svg'), env);
+  const response = await worker.fetch(new Request('https://worker.test/watched-this-year.svg'), env, undefined, fetcher);
+  assert.equal(requestUrl, `https://chronicle.test/public/v1/profiles/giraycoskun/graphs/watched.svg?year=${CURRENT_YEAR}`);
+  assert.equal(requestInit.headers.Accept, 'image/svg+xml');
+  assert.equal(requestInit.redirect, 'manual');
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /Letterboxd films watched in 2026: 220 films watched in 2026/);
+  assert.equal(response.headers.get('Content-Type'), 'image/svg+xml; charset=utf-8');
+  assert.equal(response.headers.get('Cache-Control'), 'public, max-age=300, stale-while-revalidate=3600');
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
+  assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.match(response.headers.get('Content-Security-Policy'), /default-src 'none'/);
+  assert.match(await response.text(), new RegExp(`Watched in ${CURRENT_YEAR}: 235 films watched`));
+  const head = await worker.fetch(new Request('https://worker.test/watched-this-year.svg', { method: 'HEAD' }), env, undefined, fetcher);
+  assert.equal(head.status, 200);
+  assert.equal(await head.text(), '');
+  assert.equal(env.writes.length, 0);
 });
 
-test('the scheduled run names the failing collection and still records the successful ones', async () => {
+test('archived graphs query Chronicle by year and preserve the 404 contract for empty years', async () => {
+  const env = chronicleEnv();
+  let requested = '';
+  const archived = await worker.fetch(new Request('https://worker.test/watched-in/2025.svg'), env, undefined, async (url) => {
+    requested = url;
+    return chronicleResponse(chronicleSvg(2025, 321));
+  });
+  assert.equal(requested, 'https://chronicle.test/public/v1/profiles/giraycoskun/graphs/watched.svg?year=2025');
+  assert.equal(archived.status, 200);
+  assert.match(await archived.text(), /Watched in 2025: 321 films watched/);
+
+  const empty = await worker.fetch(new Request('https://worker.test/watched-in/2024.svg'), env, undefined, async () => chronicleResponse(chronicleSvg(2024, 0)));
+  assert.equal(empty.status, 404);
+  assert.equal(await empty.text(), 'Archived year not found');
+
+  const currentEmpty = await worker.fetch(new Request('https://worker.test/watched-this-year.svg'), env, undefined, async () => chronicleResponse(chronicleSvg(CURRENT_YEAR, 0)));
+  assert.equal(currentEmpty.status, 200);
+  assert.match(await currentEmpty.text(), new RegExp(`No films watched in ${CURRENT_YEAR}`));
+});
+
+test('unavailable, malformed or missing Chronicle graphs fall back to legacy KV history or an empty state', async () => {
+  const currentHistory = {
+    username: 'giraycoskun',
+    year: CURRENT_YEAR,
+    updatedAt: new Date().toISOString(),
+    history: [{ date: `${CURRENT_YEAR}-01-01`, count: 200 }],
+  };
+  const failures = [
+    async () => new Response('Profile not found', { status: 404 }),
+    async () => new Response('Unavailable', { status: 503 }),
+    async () => new Response('<html>Challenge</html>', { headers: { 'Content-Type': 'text/html' } }),
+    async () => chronicleResponse('<html>not svg</html>'),
+    async () => { throw new Error('timeout'); },
+  ];
+  for (const fetcher of failures) {
+    const env = chronicleEnv({ [YEAR_DIARY_KEY]: currentHistory });
+    const response = await worker.fetch(new Request('https://worker.test/watched-this-year.svg'), env, undefined, fetcher);
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), new RegExp(`Letterboxd films watched this year: 200 films watched in ${CURRENT_YEAR}`));
+    assert.equal(env.writes.length, 0);
+  }
+
+  const archivedHistory = {
+    username: 'giraycoskun',
+    year: 2023,
+    updatedAt: '2023-12-31T06:00:00.000Z',
+    history: [{ date: '2023-12-31', count: 150 }],
+  };
+  const archivedEnv = chronicleEnv({ [yearDiaryArchiveKey(2023)]: archivedHistory });
+  const archived = await worker.fetch(new Request('https://worker.test/watched-in/2023.svg'), archivedEnv, undefined, async () => new Response('Not found', { status: 404 }));
+  assert.equal(archived.status, 200);
+  assert.match(await archived.text(), /Letterboxd films watched in 2023: 150 films watched in 2023/);
+
+  const unavailable = await worker.fetch(new Request('https://worker.test/watched-in/2022.svg'), chronicleEnv(), undefined, async () => new Response('Unavailable', { status: 503 }));
+  assert.equal(unavailable.status, 503);
+
+  const awaiting = await worker.fetch(new Request('https://worker.test/watched-this-year.svg'), chronicleEnv(), undefined, async () => new Response('Profile not found', { status: 404 }));
+  assert.equal(awaiting.status, 200);
+  assert.match(await awaiting.text(), /Awaiting first observation/);
+  assert.equal(awaiting.headers.get('Cache-Control'), 'no-store');
+});
+
+test('the scheduled run collects only watchlist and diary, names failures, and keeps successes', async () => {
   const env = mapStorage();
+  const urls = [];
   const fetcher = async (url) => {
+    urls.push(url);
     if (url === 'https://letterboxd.com/giraycoskun/watchlist/') {
       return new Response('Challenge', { headers: { 'Content-Type': 'text/html' } });
     }
     if (url === 'https://letterboxd.com/giraycoskun/rss/') {
       return new Response(diaryFeed(), { headers: { 'Content-Type': 'application/rss+xml' } });
     }
-    return new Response(yearDiary(2), { headers: { 'Content-Type': 'text/html' } });
+    throw new Error(`Unexpected Letterboxd request: ${url}`);
   };
   await assert.rejects(worker.scheduled(null, env, undefined, fetcher), error => {
     assert.ok(error instanceof AggregateError);
     assert.match(error.message, /One or more Letterboxd collections failed \(watchlist: Error: Letterboxd did not return the expected public watchlist\)/);
     return true;
   });
-  assert.deepEqual(env.writes.map(([key]) => key).sort(), [DIARY_KEY, YEAR_DIARY_KEY].sort());
+  assert.deepEqual(urls, [
+    'https://letterboxd.com/giraycoskun/watchlist/',
+    'https://letterboxd.com/giraycoskun/rss/',
+  ]);
+  assert.deepEqual(env.writes.map(([key]) => key), [DIARY_KEY]);
 });

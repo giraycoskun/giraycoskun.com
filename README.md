@@ -116,11 +116,13 @@ manages blog posts, gallery photos, and notebooks defined in `public/admin/confi
 ## Configuration Notes
 
 - The homepage includes a Letterboxd card below the reading section with the four
-  latest diary entries and a watchlist trend. It displays dated snapshots by default.
-  For daily updates with a free Cloudflare Worker and KV, follow the
-  [watchlist setup guide](workers/letterboxd/README.md).
-  The Worker refreshes the diary once daily, retains 365 watchlist observations,
-  and renders a 90-day SVG chart; Pages remains static.
+  latest diary entries, a watchlist trend, and yearly film graphs. It displays dated
+  snapshots by default. For live updates with a free Cloudflare Worker and KV, follow
+  the [Letterboxd setup guide](workers/letterboxd/README.md). The Worker refreshes the
+  diary and watchlist twice daily, retains 365 watchlist observations, and renders a
+  90-day SVG chart. Its yearly graphs are proxied on read from the public
+  [Chronicle](https://chronicle.vps.giraycoskun.dev/) profile graph, so blocked
+  Letterboxd diary scraping no longer stalls them. Pages remains static.
 
 - Site URL is configured as `https://giraycoskun.com` in `astro.config.mjs`.
 - Remote image loading is allowed for `images.unsplash.com`.
