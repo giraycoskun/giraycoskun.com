@@ -1,5 +1,6 @@
 ---
 title: How to build and run custom ios Apps
+subtitle: 'Developer Diaries #01'
 description: |-
   I have small app ideas but don't have an Apple Developer ID or even have intention to buy one.
   Here is my diary on how I manage this.
@@ -8,6 +9,7 @@ tags:
   - ios
   - developer
   - selh-host
+series: Developer Diaries
 coverImage: https://images.vps.giraycoskun.dev/blog-banners/sidestore-publish-flow.png
 author:
   name: Giray Coskun
