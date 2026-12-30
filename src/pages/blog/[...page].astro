@@ -65,6 +65,8 @@ const allTags = [...new Set(allPosts.flatMap(post => post.data.tags || []))].sor
         {page.data.map((post) => (
           <BlogPostCard 
             title={post.data.title}
+            subtitle={post.data.subtitle}
+            series={post.data.series}
             description={post.data.description}
             createdAt={post.data.createdAt}
             updatedAt={post.data.updatedAt}

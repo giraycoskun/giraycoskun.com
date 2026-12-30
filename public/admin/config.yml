@@ -36,6 +36,11 @@ collections:
     sortable_fields: [createdAt, updatedAt, title]
     fields:
       - { name: title, label: Title, widget: string }
+      - name: subtitle
+        label: Subtitle
+        widget: string
+        required: false
+        hint: Optional subtitle shown beneath the post title on cards and the post page.
       - name: description
         label: Description
         widget: text
@@ -56,6 +61,11 @@ collections:
         required: false
         default: []
         hint: Lowercase keywords such as `hike`, `developer`, or `devops`.
+      - name: series
+        label: Series
+        widget: string
+        required: false
+        hint: Optional series name. Posts sharing a series name are grouped on a series page and ordered by creation date.
       - name: coverImage
         label: Cover image
         widget: image

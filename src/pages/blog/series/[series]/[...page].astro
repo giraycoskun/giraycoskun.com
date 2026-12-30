@@ -1,0 +1,130 @@
+---
+import Layout from '../../../../layouts/Layout.astro';
+import BlogPostCard from '../../../../components/BlogPostCard.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import type { GetStaticPaths, Page } from 'astro';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const allPosts = await getCollection('blog');
+  const sortedPosts = allPosts.sort(
+    (a, b) => new Date(a.data.createdAt).getTime() - new Date(b.data.createdAt).getTime()
+  );
+
+  const allSeries = [
+    ...new Set(
+      sortedPosts
+        .map((post) => post.data.series?.trim())
+        .filter((series): series is string => Boolean(series))
+    ),
+  ];
+
+  return allSeries.flatMap((series) => {
+    const filteredPosts = sortedPosts.filter(
+      (post) => post.data.series?.trim() === series
+    );
+    return paginate(filteredPosts, {
+      params: { series },
+      pageSize: 6,
+    });
+  });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<CollectionEntry<'blog'>> };
+const { series } = Astro.params;
+const seriesName = series ?? '';
+const encodedSeries = encodeURIComponent(seriesName);
+---
+
+<Layout
+  title={page.currentPage === 1 ? `Blog - Series: ${seriesName}` : `Blog - Series: ${seriesName} - Page ${page.currentPage}`}
+  description={`Blog posts in the "${seriesName}" series`}
+>
+  <main class="min-h-screen bg-paper dark:bg-gray-800 py-12 px-6">
+    <div class="max-w-6xl mx-auto">
+      {/* Header */}
+      <header class="mb-12 text-center">
+        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+          Series
+        </p>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 mb-4">
+          {seriesName}
+        </h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+          {page.total} {page.total === 1 ? 'post' : 'posts'} in this series
+        </p>
+        <a
+          href="/blog"
+          class="mt-4 inline-flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 hover:underline"
+        >
+          ← All posts
+        </a>
+      </header>
+
+      {/* Posts Grid */}
+      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {page.data.map((post) => (
+          <BlogPostCard
+            title={post.data.title}
+            subtitle={post.data.subtitle}
+            series={post.data.series}
+            description={post.data.description}
+            createdAt={post.data.createdAt}
+            updatedAt={post.data.updatedAt}
+            slug={post.id}
+            tags={post.data.tags}
+            coverImage={post.data.coverImage}
+            author={post.data.author}
+            draft={post.data.draft}
+          />
+        ))}
+      </div>
+
+      {/* Pagination */}
+      {page.lastPage > 1 && (
+        <nav class="mt-12 flex justify-center items-center gap-2" aria-label="Series pagination">
+          {page.url.prev ? (
+            <a
+              href={page.url.prev}
+              class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+            >
+              ← Previous
+            </a>
+          ) : (
+            <span class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed">
+              ← Previous
+            </span>
+          )}
+
+          <div class="flex gap-1">
+            {Array.from({ length: page.lastPage }, (_, i) => i + 1).map((num) => (
+              <a
+                href={num === 1 ? `/blog/series/${encodedSeries}` : `/blog/series/${encodedSeries}/${num}`}
+                class={`w-10 h-10 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+                  num === page.currentPage
+                    ? 'bg-emerald-600 text-white dark:bg-emerald-500'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                }`}
+                aria-current={num === page.currentPage ? 'page' : undefined}
+              >
+                {num}
+              </a>
+            ))}
+          </div>
+
+          {page.url.next ? (
+            <a
+              href={page.url.next}
+              class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors"
+            >
+              Next →
+            </a>
+          ) : (
+            <span class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed">
+              Next →
+            </span>
+          )}
+        </nav>
+      )}
+    </div>
+  </main>
+</Layout>
