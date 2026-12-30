@@ -11,6 +11,7 @@ const blogCollection = defineCollection({
     updatedAt: z.date().optional(),
     tags: z.array(z.string()).optional().default([]),
     series: z.string().trim().optional(),
+    seriesNumber: z.number().int().positive().optional(),
     coverImage: z.string().refine(
       (value) => value.startsWith('/') || z.string().url().safeParse(value).success,
       'Cover image must be an absolute URL or a site-local path'

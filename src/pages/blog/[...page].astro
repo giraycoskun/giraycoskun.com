@@ -67,6 +67,7 @@ const allTags = [...new Set(allPosts.flatMap(post => post.data.tags || []))].sor
             title={post.data.title}
             subtitle={post.data.subtitle}
             series={post.data.series}
+            seriesNumber={post.data.seriesNumber}
             description={post.data.description}
             createdAt={post.data.createdAt}
             updatedAt={post.data.updatedAt}

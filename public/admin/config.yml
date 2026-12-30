@@ -65,7 +65,14 @@ collections:
         label: Series
         widget: string
         required: false
-        hint: Optional series name. Posts sharing a series name are grouped on a series page and ordered by creation date.
+        hint: Optional series name. Posts sharing a series name are grouped on a series page.
+      - name: seriesNumber
+        label: Series number
+        widget: number
+        value_type: int
+        min: 1
+        required: false
+        hint: 'Optional number for this post in its series (for example 1). Shown as #01 beside the series label and used to order posts in the series.'
       - name: coverImage
         label: Cover image
         widget: image

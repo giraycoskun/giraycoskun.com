@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { formatSeriesLabel } from '../utils/blogUtil';
 
 interface Props {
   title: string;
@@ -10,6 +11,7 @@ interface Props {
   slug: string;
   tags?: string[];
   series?: string;
+  seriesNumber?: number;
   coverImage?: string;
   author: {
     name: string;
@@ -18,10 +20,11 @@ interface Props {
   draft?: boolean;
 }
 
-const { title, subtitle, description, createdAt, updatedAt, slug, tags = [], series, coverImage, author, draft = false } = Astro.props;
+const { title, subtitle, description, createdAt, updatedAt, slug, tags = [], series, seriesNumber, coverImage, author, draft = false } = Astro.props;
 
 const subtitleText = subtitle?.trim();
 const seriesName = series?.trim();
+const seriesLabel = seriesName ? formatSeriesLabel(seriesName, seriesNumber) : null;
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
@@ -69,7 +72,7 @@ const formattedUpdatedDate = updatedAt ? dateFormatter.format(new Date(updatedAt
               href={`/blog/series/${encodeURIComponent(seriesName)}`}
               class="glass-pill rounded-full px-2 py-1 text-xs font-semibold text-amber-800 hover:border-amber-400/60 hover:text-amber-900 dark:text-amber-200 dark:hover:text-amber-100"
             >
-              Series: {seriesName}
+              {seriesLabel}
             </a>
           </div>
         )}

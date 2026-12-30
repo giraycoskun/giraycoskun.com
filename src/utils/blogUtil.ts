@@ -1,4 +1,17 @@
 /**
+ * Formats the series label shown on cards and post pages.
+ * @param series - Series name
+ * @param seriesNumber - Optional number for this post in the series
+ * @returns Formatted series label, such as "Series: Developer Diaries #01"
+ */
+export function formatSeriesLabel(series: string, seriesNumber?: number): string {
+  const label = `Series: ${series.trim()}`;
+  return seriesNumber !== undefined
+    ? `${label} #${String(seriesNumber).padStart(2, '0')}`
+    : label;
+}
+
+/**
  * Calculates reading time for content by counting words.
  * @param content - The text content to analyze
  * @param wordsPerMinute - Average reading speed (default: 200)

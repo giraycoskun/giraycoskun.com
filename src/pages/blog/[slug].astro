@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import CopyButton from '../../components/CopyButton.astro';
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
-import { calculateReadingTime } from '../../utils/blogUtil';
+import { calculateReadingTime, formatSeriesLabel } from '../../utils/blogUtil';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -35,6 +35,9 @@ const formattedUpdatedAt = post.data.updatedAt
   : null;
 const subtitle = post.data.subtitle?.trim();
 const seriesName = post.data.series?.trim();
+const seriesLabel = seriesName
+  ? formatSeriesLabel(seriesName, post.data.seriesNumber)
+  : null;
 ---
 
 <Layout 
@@ -165,7 +168,7 @@ const seriesName = post.data.series?.trim();
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z" />
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
             </svg>
-            Series: {seriesName}
+            {seriesLabel}
           </a>
         )}
 
